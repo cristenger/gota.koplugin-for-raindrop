@@ -8,6 +8,7 @@ local Settings = {}
 -- belong to the running session, so a stale instance must not restore a token.
 local session_token
 local session_generation = 0
+local credential_changed = false
 local session_security_initialized = false
 local session_tls_verify = true
 local session_ca_file
@@ -178,9 +179,14 @@ function Settings:save()
 
     -- LuaSettings:flush() ignores util.writeToFile's result and returns self,
     -- so a failed open is silent. Read the file back before reporting success.
-    -- open() falls back to gota.lua.old, so an unchanged save can pass while
-    -- only the backup holds the values; the next start reads that backup too.
-    local reread_ok, written = pcall(LuaSettings.open, LuaSettings, self.settings_path)
+    -- LuaSettings:open falls back to .old. Verify the primary file alone
+    -- before treating it as durable or retiring the only surviving backup.
+    local reread_ok, written = pcall(function()
+        if self.config.file and LuaSettings.wrap then
+            return LuaSettings:wrap(dofile(self.settings_path))
+        end
+        return LuaSettings:open(self.settings_path)
+    end)
     if not reread_ok or not written then
         logger.err("Gota Settings: could not verify saved configuration")
         return false, "settings file was not written"
@@ -194,6 +200,17 @@ function Settings:save()
     if written:readSetting("tls_ca_file") ~= values.tls_ca_file then
         return false, "settings file was not written"
     end
+    -- LuaSettings can rotate the previous file to .old, or leave an older
+    -- backup in place on rapid saves. Only retire it after verifying the new
+    -- settings. A failure here must not restore the old account in memory.
+    if credential_changed then
+        local backup = self.settings_path .. ".old"
+        local lfs = require("libs/libkoreader-lfs")
+        if lfs.attributes(backup, "mode") == "file" and not os.remove(backup) then
+            return true, _("Settings saved, but the previous token may remain in gota.lua.old. Revoke it in Raindrop.")
+        end
+        credential_changed = false
+    end
     return true
 end
 
@@ -205,6 +222,7 @@ function Settings:setToken(token)
     token = type(token) == "string" and token or ""
     if token ~= session_token then
         session_token = token
+        credential_changed = true
         session_generation = session_generation + 1
     end
 end
@@ -237,7 +255,7 @@ function Settings:clearToken()
         self:setToken(previous_token)
         return false, save_error
     end
-    return true
+    return true, save_error
 end
 
 function Settings:isTokenValid()
@@ -266,21 +284,21 @@ function Settings:getFullDownloadPath()
 
     if ffi_ok and ffiUtil and ffiUtil.realpath then
         local canonical_data = ffiUtil.realpath(data_dir)
-        local probe = candidate
-        local canonical_probe = ffiUtil.realpath(probe)
-        while not canonical_probe and probe ~= data_dir do
-            local parent = probe:match("^(.*)/[^/]+$")
-            if not parent or parent == "" or parent == probe then break end
-            probe = parent
-            canonical_probe = ffiUtil.realpath(probe)
+        local function escapes(probe)
+            -- A new directory may not have a realpath yet. Check its
+            -- nearest existing ancestor, including for the default path.
+            while probe and probe ~= data_dir do
+                local resolved = ffiUtil.realpath(probe)
+                if resolved then return not pathIsInside(canonical_data, resolved) end
+                probe = probe:match("^(.*)/[^/]+$")
+            end
+            return false
         end
-
-        -- A pre-existing symlink must not redirect downloads outside DataStorage.
-        if canonical_data and canonical_probe and
-            not pathIsInside(canonical_data, canonical_probe) then
+        if canonical_data and escapes(candidate) then
             logger.warn("Gota Settings: download path escapes DataStorage through a symlink")
-            session_preferences.download_path = DEFAULT_DOWNLOAD_PATH
             candidate = data_dir .. "/" .. DEFAULT_DOWNLOAD_PATH
+            if escapes(candidate) then return nil end
+            session_preferences.download_path = DEFAULT_DOWNLOAD_PATH
         end
     end
 

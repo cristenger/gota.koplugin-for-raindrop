@@ -6,7 +6,7 @@
 local DataStorage = require("datastorage")
 local logger = require("logger")
 local util = require("util")
-local _ = require("gettext")
+local _ = require("gota_gettext")
 
 local OfflineLibrary = require("gota_offline_library")
 
@@ -94,6 +94,7 @@ local function writeFileAtomically(filename, contents)
 end
 
 local function ensureDirectory(path, lfs)
+    if not path or path == "" then return nil end
     local mode = lfs.attributes(path, "mode")
     if mode == "directory" then
         return true
@@ -211,6 +212,7 @@ end
 
 function ArticleManager:listOfflineCopies()
     local dir = self.settings and self.settings:getFullDownloadPath() or nil
+    if not dir then return nil, _("Error creating export directory") end
     return OfflineLibrary.list(dir, require("libs/libkoreader-lfs"), self:getDocSettings(), {
         decode_entities = util.htmlEntitiesToUtf8,
     })

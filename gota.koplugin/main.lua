@@ -205,13 +205,7 @@ function Gota:closeWidget(name)
 end
 
 function Gota:closeAllWidgets()
-    local widget_names = {"progress", "token_dialog", "collections_menu", "collection_actions_menu", "raindrops_menu",
-                          "article_menu", "search_dialog", "search_menu", "advanced_search_dialog",
-                          "text_viewer", "sort_dialog", "highlights_menu", "highlight_actions_menu",
-                          "collection_picker", "remove_token_dialog", "saved_file_dialog", "offline_menu"}
-    for _, name in ipairs(widget_names) do
-        self:closeWidget(name)
-    end
+    for name in pairs(self.widgets) do self:closeWidget(name) end
 end
 
 function Gota:runNetworkAction(task)
@@ -219,7 +213,7 @@ function Gota:runNetworkAction(task)
     return task()
 end
 
-function Gota:resetAuthenticatedNavigation()
+function Gota:resetAuthenticatedNavigation(close_all)
     self.api:clearCache()
     for id in pairs(collection_access) do collection_access[id] = nil end
     if self.api.clearRateLimit then self.api:clearRateLimit() end
@@ -227,7 +221,9 @@ function Gota:resetAuthenticatedNavigation()
     self.collapsed_collection_groups = {}
     self.session_generation = self.settings.getSessionGeneration
         and self.settings:getSessionGeneration() or 0
-    for _, name in ipairs({ "collections_menu", "collection_actions_menu", "raindrops_menu",
+    if close_all then return self:closeAllWidgets() end
+    for _, name in ipairs({ "detail_viewer", "content_actions", "edit_dialog", "filter_editor",
+        "filter_picker", "trash_dialog", "collections_menu", "collection_actions_menu", "raindrops_menu",
         "article_menu", "search_dialog", "search_menu", "advanced_search_dialog", "text_viewer",
         "highlights_menu", "highlight_actions_menu", "collection_picker", "saved_file_dialog" }) do
         self:closeWidget(name)
@@ -677,13 +673,8 @@ function Gota:confirmRemoveToken()
                 (remove_error or _("Unknown error")), 4)
             return
         end
-        self.api:clearCache()
-        self.last_advanced_search = nil
-        self.collapsed_collection_groups = {}
-        self.session_generation = self.settings.getSessionGeneration
-            and self.settings:getSessionGeneration() or 0
-        self:closeAllWidgets()
-        self:notify(_("Local access token removed"), 3)
+        Gota.resetAuthenticatedNavigation(self, true)
+        self:notify(remove_error or _("Local access token removed"), remove_error and 8 or 3)
     end))
 end
 

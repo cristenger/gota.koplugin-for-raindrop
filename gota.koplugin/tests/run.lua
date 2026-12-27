@@ -2177,6 +2177,11 @@ test("settings normalize manipulated paths and unsupported sort values", functio
     }
     settings:setDownloadPath("link/folder")
     equal(settings:getFullDownloadPath(), "/tmp/gota_articles/", "symlink escape fallback")
+    package.loaded["ffi/util"].realpath = function(path)
+        if path == "/tmp" then return "/tmp" end
+        return "/outside"
+    end
+    equal(settings:getFullDownloadPath(), nil, "unsafe default directory is rejected too")
 end)
 
 -- A LuaSettings double backed by one simulated file: open() reads the file,

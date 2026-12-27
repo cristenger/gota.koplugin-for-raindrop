@@ -49,7 +49,7 @@ function Dialogs:showTokenDialog(current_token, callbacks)
                         local test_token = token_dialog:getInputText()
                         if test_token and test_token ~= "" then
                             test_token = test_token:gsub("^%s+", ""):gsub("%s+$", "")
-                            if test_token ~= "" then
+                            if test_token ~= "" and not test_token:find("%c") then
                                 NetworkMgr:runWhenOnline(function()
                                     callbacks.test(test_token)
                                 end)
@@ -69,7 +69,7 @@ function Dialogs:showTokenDialog(current_token, callbacks)
                         if new_token and new_token ~= "" then
                             new_token = new_token:gsub("^%s+", ""):gsub("%s+$", "")
                             
-                            if new_token == "" then
+                            if new_token == "" or new_token:find("%c") then
                                 callbacks.notify(_("Please enter a valid token"), 2)
                                 return
                             end
@@ -81,7 +81,7 @@ function Dialogs:showTokenDialog(current_token, callbacks)
                             local success, err = callbacks.save(new_token)
                             if success then
                                 UIManager:close(token_dialog)
-                                callbacks.notify(_("Token saved successfully"), 3)
+                                callbacks.notify(err or _("Token saved successfully"), err and 8 or 3)
                             else
                                 callbacks.notify(_("Error saving configuration: ") .. (err or _("Unknown error")))
                             end
