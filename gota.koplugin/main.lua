@@ -43,6 +43,11 @@ end
 -- structure loaded in this process. Shared by the FileManager and ReaderUI
 -- instances and forgotten on an account change.
 local collection_access = {}
+
+-- Trapper polls at 125 ms initially. Keep ordinary articles immediate and
+-- move larger HTML conversions off the UI thread, with the same cancellation
+-- and account-generation guards as their download.
+local BACKGROUND_TEXT_BYTES = 256 * 1024
 -- System collections are not part of API responses and belong to the user.
 local OWN_SYSTEM_COLLECTIONS = { [0] = true, [-1] = true, [-99] = true }
 
@@ -1226,7 +1231,19 @@ function Gota:showRaindropCachedContent(raindrop, source_context)
         return
     end
     
-    local formatted_content = self.content_processor:formatArticleText(raindrop)
+    local function convert() return self.content_processor:formatArticleText(raindrop) end
+    local formatted_content
+    if self.operations and #raindrop.cache.text >= BACKGROUND_TEXT_BYTES then
+        self:showProgress(_("Preparing article..."))
+        formatted_content = self.operations:execute(convert, { text_only = true })
+        self:hideProgress()
+    else
+        formatted_content = convert()
+    end
+    if not formatted_content then
+        self:notify(_("No readable text found. Try opening the full reader."), 4)
+        return
+    end
 
     -- The text viewer sits above the article screen, so it has to be dismissed
     -- before rebuilding it; otherwise the menu stacks on top of the still-open

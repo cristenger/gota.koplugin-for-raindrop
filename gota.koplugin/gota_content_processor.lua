@@ -308,7 +308,7 @@ function ContentProcessor:new()
 end
 
 -- Limpia y convierte HTML a texto plano mejorado
-function ContentProcessor:htmlToText(html_content)
+function ContentProcessor:htmlToText(html_content, separate_paragraphs)
     if type(html_content) ~= "string" or html_content == "" then
         return ""
     end
@@ -354,8 +354,8 @@ function ContentProcessor:htmlToText(html_content)
     end
 
     -- Convertir HTML a texto
-    local preserved
-    content, preserved = self:convertHtmlTags(content)
+    local preserved, prefix
+    content, preserved, prefix = self:convertHtmlTags(content, separate_paragraphs)
 
     -- Limpiar entidades HTML
     content = self:decodeHtmlEntities(content)
@@ -379,12 +379,10 @@ function ContentProcessor:htmlToText(html_content)
 
     -- Decode after tag removal so escaped tag examples remain visible. Restore
     -- code last so indentation and blank lines survive prose normalization.
-    if preserved then
-        for _, fragment in ipairs(preserved) do
-            content = content:gsub(fragment.marker, function()
-                return self:decodeHtmlEntities(fragment.text)
-            end)
-        end
+    if #preserved > 0 then
+        content = content:gsub(prefix .. "(%d+)\31", function(index)
+            return preserved[tonumber(index)]
+        end)
     end
 
     logger.dbg("Gota ContentProcessor: plain HTML bytes:", input_length,
@@ -441,7 +439,7 @@ function ContentProcessor:extractMainContent(content)
 end
 
 -- Convierte etiquetas HTML a formato de texto
-function ContentProcessor:convertHtmlTags(content)
+function ContentProcessor:convertHtmlTags(content, separate_paragraphs)
     local parts, preserved, verbatim = {}, {}, nil
     local protected_name, protected_depth
     local lists, list_depth = {}, 0
@@ -465,11 +463,13 @@ function ContentProcessor:convertHtmlTags(content)
     local function lineBreak()
         if #parts == 0 or parts[#parts]:sub(-1) ~= "\n" then append("\n") end
     end
+    local function preserve(text)
+        preserved[#preserved + 1] = text
+        parts[#parts + 1] = marker_prefix .. #preserved .. "\31"
+    end
     local function closeProtected()
-        local marker = marker_prefix .. tostring(#preserved + 1) .. "\31"
-        preserved[#preserved + 1] = { marker = marker, text = table.concat(verbatim) }
+        preserve(self:decodeHtmlEntities(table.concat(verbatim)))
         verbatim, protected_name, protected_depth = nil, nil, nil
-        parts[#parts + 1] = marker
     end
     local function integerAttribute(attributes, name)
         local value = attributes:match('%s' .. name .. '%s*=%s*"([%-]?%d+)"') or
@@ -503,6 +503,7 @@ function ContentProcessor:convertHtmlTags(content)
             if closing then
                 lists[list_depth] = nil
                 list_depth = math.max(0, list_depth - 1)
+                if separate_paragraphs and list_depth == 0 then append("\n") end
             else
                 list_depth = list_depth + 1
                 -- Rendering keeps at most 64 levels of list state.
@@ -523,12 +524,13 @@ function ContentProcessor:convertHtmlTags(content)
                     prefix = tostring(number) .. ". "
                     list.next = number + 1
                 end
-                append(string.rep("  ", math.min(math.max(list_depth - 1, 0), 8)) .. prefix)
+                if list_depth > 1 then preserve(string.rep("  ", math.min(list_depth - 1, 3))) end
+                append(prefix)
                 list_prefix_index = #parts
             end
         elseif name == "tr" then
             lineBreak()
-            row_cells = closing and nil or 0
+            if closing then row_cells = nil else row_cells = 0 end
         elseif name == "td" or name == "th" then
             if not closing then
                 if row_cells and row_cells > 0 then append(" | ") end
@@ -539,11 +541,15 @@ function ContentProcessor:convertHtmlTags(content)
         elseif name == "hr" or blocks[name] then
             if not (name == "p" and not closing and list_prefix_index == #parts) then
                 lineBreak()
+                if separate_paragraphs and closing and list_depth == 0 and not row_cells and
+                   (name == "p" or name:match("^h[1-6]$")) then
+                    append("\n")
+                end
             end
         end
     end)
     if verbatim then closeProtected() end
-    return table.concat(parts), preserved
+    return table.concat(parts), preserved, marker_prefix
 end
 
 -- Decodifica entidades HTML
@@ -559,20 +565,19 @@ end
 
 -- Formatea el contenido con metadatos del artículo
 function ContentProcessor:formatArticleText(raindrop)
-    local formatted_content = (raindrop.title or _("Untitled")) .. "\n"
-    formatted_content = formatted_content .. "━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n"
-
-    if raindrop.domain then
-        formatted_content = formatted_content .. _("Source: ") .. raindrop.domain .. "\n"
+    local body = self:htmlToText(raindrop.cache and raindrop.cache.text, true)
+    if not body:find("%S") then return nil end
+    local title = tostring(raindrop.title or ""):gsub("%s+", " "):match("^%s*(.-)%s*$")
+    if title == "" then title = _("Untitled") end
+    -- An editorial h1 often repeats the bookmark title. Only drop an exact
+    -- first-line duplicate when there is other text to read.
+    if body:sub(1, #title + 1) == title .. "\n" then
+        body = body:sub(#title + 1):gsub("^\n+", "")
     end
-
-    if raindrop.cache and raindrop.cache.text then
-        local content = self:htmlToText(raindrop.cache.text)
-        content = content:gsub("^%s+", "")
-        formatted_content = formatted_content .. content
+    if raindrop.domain and raindrop.domain ~= "" then
+        title = title .. "\n" .. _("Source: ") .. raindrop.domain
     end
-
-    return formatted_content
+    return title .. "\n\n" .. body
 end
 
 -- Asegura que el string sea UTF-8 válido
@@ -1167,73 +1172,37 @@ function ContentProcessor:createReaderHTMLWithNotes(raindrop)
     body)
 end
 
--- Formatea solo las notas del artículo (NUEVO)
-function ContentProcessor:formatNotes(raindrop)
-    local content = ""
-
-    content = content .. (raindrop.title or _("Untitled")) .. "\n"
-    content = content .. "━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n"
-
-    if raindrop.note and raindrop.note ~= "" then
-        content = content .. _("Notes:") .. "\n\n"
-        content = content .. raindrop.note .. "\n\n"
-    else
-        content = content .. _("This article has no notes") .. "\n\n"
+local function highlightText(highlights)
+    local parts = { string.format("%s (%d)", _("Highlights:"), #highlights) }
+    for i, highlight in ipairs(highlights) do
+        if type(highlight) == "table" then
+            local text = highlightColorText(highlight) .. "[" .. i .. "] " ..
+                tostring(highlight.text or _("Highlight without text"))
+            if highlight.note and highlight.note ~= "" then
+                text = text .. "\n" .. _("Note: ") .. tostring(highlight.note)
+            end
+            parts[#parts + 1] = text
+        end
     end
-
-    -- Información adicional del artículo
-    if raindrop.domain then
-        content = content .. _("Source: ") .. raindrop.domain .. "\n"
-    end
-
-    if raindrop.created then
-        local date = raindrop.created:sub(1, 10)
-        content = content .. _("Saved: ") .. date .. "\n"
-    end
-
-    return content
+    return table.concat(parts, "\n\n")
 end
 
--- Formatea solo los highlights del artículo (NUEVO)
+local function annotationText(raindrop, body)
+    local details = {}
+    if raindrop.domain then details[#details + 1] = _("Source: ") .. raindrop.domain end
+    if raindrop.created then details[#details + 1] = _("Saved: ") .. raindrop.created:sub(1, 10) end
+    if #details > 0 then body = body .. "\n\n" .. table.concat(details, "\n") end
+    return (raindrop.title or _("Untitled")) .. "\n\n" .. body
+end
+
+function ContentProcessor:formatNotes(raindrop)
+    return annotationText(raindrop, raindrop.note and raindrop.note ~= "" and
+        (_("Notes:") .. "\n\n" .. raindrop.note) or _("This article has no notes"))
+end
+
 function ContentProcessor:formatHighlights(raindrop)
-    local content = ""
-
-    content = content .. (raindrop.title or _("Untitled")) .. "\n"
-    content = content .. "━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n"
-
-    if hasHighlights(raindrop) then
-        content = content .. _("Highlights:") .. " (" .. #raindrop.highlights .. ")\n"
-        content = content .. "━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n"
-
-        for i, highlight in ipairs(raindrop.highlights) do
-            if type(highlight) == "table" then
-                content = content .. highlightColorText(highlight) .. "[" .. i .. "] "
-                if highlight.text ~= nil then
-                    content = content .. tostring(highlight.text) .. "\n"
-                end
-                if highlight.note and highlight.note ~= "" then
-                    content = content .. "   " .. _("Note: ") ..
-                        tostring(highlight.note) .. "\n"
-                end
-                content = content .. "\n"
-            end
-        end
-    else
-        content = content .. _("This article has no highlights") .. "\n\n"
-    end
-
-    -- Información adicional del artículo
-    if raindrop.domain then
-        content = content .. "━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n"
-        content = content .. _("Source: ") .. raindrop.domain .. "\n"
-    end
-
-    if raindrop.created then
-        local date = raindrop.created:sub(1, 10)
-        content = content .. _("Saved: ") .. date .. "\n"
-    end
-
-    return content
+    return annotationText(raindrop, hasHighlights(raindrop) and
+        highlightText(raindrop.highlights) or _("This article has no highlights"))
 end
 
 local function compactDate(value)
@@ -1256,7 +1225,6 @@ function ContentProcessor:formatHighlightInfo(highlight)
     local reference = Raindrop.highlightReference(highlight) or {}
     local parts = {
         tostring(highlight.title or reference.title or _("Highlight")),
-        "━━━━━━━━━━━━━━━━━━━━━━━━━━━━",
         "",
         tostring(highlight.text or _("Highlight without text")),
     }
@@ -1279,7 +1247,7 @@ function ContentProcessor:formatArticleInfo(raindrop)
     local content = ""
 
     content = content .. (raindrop.title or _("Untitled")) .. "\n"
-    content = content .. "━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n"
+    content = content .. "\n"
 
     if raindrop.broken then
         content = content .. _("Warning: this link is marked as broken") .. "\n\n"
@@ -1325,22 +1293,7 @@ function ContentProcessor:formatArticleInfo(raindrop)
     end
 
     if hasHighlights(raindrop) then
-        content = content .. _("Highlights:") .. " (" .. #raindrop.highlights .. ")\n"
-        content = content .. "━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n"
-
-        for i, highlight in ipairs(raindrop.highlights) do
-            if type(highlight) == "table" then
-                content = content .. highlightColorText(highlight) .. "[" .. i .. "] "
-                if highlight.text ~= nil then
-                    content = content .. tostring(highlight.text) .. "\n"
-                end
-                if highlight.note and highlight.note ~= "" then
-                    content = content .. "   " .. _("Note: ") ..
-                        tostring(highlight.note) .. "\n"
-                end
-                content = content .. "\n"
-            end
-        end
+        content = content .. highlightText(raindrop.highlights) .. "\n\n"
     end
 
     if raindrop.tags and #raindrop.tags > 0 then

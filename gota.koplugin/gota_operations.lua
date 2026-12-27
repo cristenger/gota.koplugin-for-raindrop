@@ -64,9 +64,12 @@ function Operations:execute(task, context)
         return nil, _("The network operation could not be started")
     end
     local generation = self.get_generation()
-    local completed, results = self.trapper:dismissableRunInSubprocess(function()
-        return pack(task())
-    end, self.get_progress() or _("Connecting to Raindrop…"))
+    -- Text conversion returns exactly one string (or nil for empty content).
+    -- Use Trapper's direct pipe to avoid serializing a second large buffer.
+    local text_only = context.text_only == true
+    local worker = text_only and task or function() return pack(task()) end
+    local completed, results = self.trapper:dismissableRunInSubprocess(
+        worker, self.get_progress() or _("Connecting to Raindrop…"), text_only)
 
     local mutation = context.method ~= nil and context.method ~= "GET"
         and context.method ~= "HEAD"
@@ -85,6 +88,10 @@ function Operations:execute(task, context)
         self.invalidate()
         error({ gota_operation_cancelled = true,
             message = _("The account changed during the operation; reopen Gota") }, 0)
+    end
+    if text_only then
+        if type(results) == "string" and results ~= "" then return results end
+        return nil
     end
     if type(results) ~= "table" or type(results.n) ~= "number" then
         if mutation then self.invalidate() end

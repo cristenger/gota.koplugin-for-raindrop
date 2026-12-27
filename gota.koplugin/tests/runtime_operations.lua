@@ -61,6 +61,19 @@ drain(operations)
 assert(result and result.pid~=parent and result.value=="worker result")
 assert(ticks>0)
 print("PASS real Trapper subprocess yielded and returned data")
+local processor = require("gota_content_processor"):new()
+local line = "Edición e imprenta. "
+local article = { title="Gota", cache={ text="<article><p>" .. string.rep(line, 15000) .. "Fin</p></article>" } }
+local converted
+operations:run(function()
+    converted = operations:execute(function()
+        return processor:formatArticleText(article)
+    end, {text_only=true})
+end)
+assert(converted == nil, "large conversion did not yield")
+drain(operations)
+assert(converted == "Gota\n\n" .. string.rep(line, 15000) .. "Fin", "incomplete text received")
+print("PASS real Trapper streamed full UTF-8 article", #converted)
 local after_cancel=false
 operations:run(function()
     UI:scheduleIn(0.03,function() progress.dismiss_callback() end)

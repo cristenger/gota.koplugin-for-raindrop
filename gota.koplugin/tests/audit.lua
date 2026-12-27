@@ -34,6 +34,20 @@ return function(test, equal, truthy, contains, API, ContentProcessor, UIBuilder,
         equal(api.cache_entry_count, 0)
     end)
 
+    test("plain article keeps paragraph and list structure without duplicating its heading", function()
+        local article = {title="Crónica", cache={text="<article><h1>Crónica</h1><p>東京</p>" ..
+            "<p>عربي</p><ul><li>Uno<ul><li>Dos</li></ul></li></ul><p>Fin</p></article>"}}
+        equal(processor:formatArticleText(article), "Crónica\n\n東京\n\nعربي\n\n• Uno\n  • Dos\n\nFin")
+        article.cache.text = "<article><script>skip()</script><p> </p></article>"
+        equal(processor:formatArticleText(article), nil)
+    end)
+
+    test("marker substitution preserves code whitespace and literal percentages at scale", function()
+        local code = "  100% &amp; %1  "
+        local text = processor:htmlToText(string.rep("<code>" .. code .. "</code>", 2500))
+        equal(text, string.rep("  100% & %1  ", 2500))
+    end)
+
     test("list envelopes reject sparse and malformed data and evict invalid responses", function()
         for _, response in ipairs({{items={n=1}}, {items={[2]={}}}, {items={true}},
             {items={}, count=-1}, {items={}, count="many"}, {items={}, count=2^53}}) do
