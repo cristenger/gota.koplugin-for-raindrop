@@ -5,7 +5,9 @@ from __future__ import annotations
 
 import ast
 import re
+import subprocess
 import sys
+import tempfile
 from collections import Counter
 from pathlib import Path
 
@@ -72,6 +74,19 @@ def placeholders(value: str) -> Counter[str]:
 def main() -> int:
     errors: list[str] = []
     entries = [entry for entry in parse_catalog(PO_PATH) if entry.get("msgid")]
+    # Compare to the source too. A stale but internally consistent PO used
+    # to pass even if a whole module bypassed the plugin's dictionary.
+    sources = sorted(ROOT.glob("*.lua"))
+    with tempfile.TemporaryDirectory() as directory:
+        template = Path(directory) / "messages.pot"
+        subprocess.run(["xgettext", "--language=Lua", "--from-code=UTF-8",
+                        "--keyword=_", "-o", str(template), *map(str, sources)], check=True)
+        active = {entry["msgid"] for entry in parse_catalog(template) if entry.get("msgid")}
+    for msgid in sorted(active - {entry["msgid"] for entry in entries}):
+        errors.append(f"message missing from Spanish catalog: {msgid!r}")
+    for source in sources:
+        if source.name != "gota_gettext.lua" and 'require("gettext")' in source.read_text(encoding="utf-8"):
+            errors.append(f"{source.name} bypasses gota_gettext")
     for entry in entries:
         msgid = str(entry.get("msgid", ""))
         msgstr = str(entry.get("msgstr", ""))

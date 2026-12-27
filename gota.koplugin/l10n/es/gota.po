@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Gota Plugin 2.3.0\n"
 "Report-Msgid-Bugs-To: https://github.com/cristenger/gota.koplugin-for-raindrop/issues\n"
-"POT-Creation-Date: 2026-10-20 23:08-0400\n"
+"POT-Creation-Date: 2026-12-22 21:58-0500\n"
 "PO-Revision-Date: 2026-08-15 23:58-0400\n"
 "Last-Translator: Christian Stenger\n"
 "Language-Team: Spanish\n"
@@ -16,7 +16,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: _meta.lua:4 main.lua:556
+#: _meta.lua:4 main.lua:560
 msgid "Gota"
 msgstr "Gota"
 
@@ -24,975 +24,869 @@ msgstr "Gota"
 msgid "Read and manage your Raindrop.io bookmarks with Gota from KOReader!"
 msgstr "¡Lee y gestiona tus marcadores de Raindrop.io con Gota desde KOReader!"
 
-#: gota_api.lua:255
+#: gota_api.lua:206
 msgid "Page must be a non-negative integer"
 msgstr "La página debe ser un entero no negativo"
 
-#: gota_api.lua:260
+#: gota_api.lua:211
 msgid "Items per page must be between 1 and 50"
 msgstr "Los elementos por página deben estar entre 1 y 50"
 
-#: gota_api.lua:268
+#: gota_api.lua:219
 msgid "Invalid collection ID"
 msgstr "ID de colección no válido"
 
-#: gota_api.lua:276
+#: gota_api.lua:227
 msgid "Invalid raindrop ID"
 msgstr "ID de marcador no válido"
 
-#: gota_api.lua:285
+#: gota_api.lua:236
 msgid "Invalid sort order"
 msgstr "Orden no válido"
 
-#: gota_api.lua:292 gota_api.lua:1192
-msgid "Invalid API response envelope for "
-msgstr "Respuesta de API no válida para "
-
-#: gota_api.lua:299
+#: gota_api.lua:263
 msgid "Invalid search filters"
 msgstr "Filtros de búsqueda no válidos"
 
-#: gota_api.lua:303
+#: gota_api.lua:267
 msgid "Invalid content type"
 msgstr "Tipo de contenido no válido"
 
-#: gota_api.lua:309 gota_dialogs.lua:600
+#: gota_api.lua:273 gota_raindrop.lua:76 gota_search_dialog.lua:77
 msgid "Invalid date filter; use YYYY, YYYY-MM, or YYYY-MM-DD"
 msgstr "Filtro de fecha no válido; usa AAAA, AAAA-MM o AAAA-MM-DD"
 
-#: gota_api.lua:581
+#: gota_api.lua:542
 msgid "Authentication token is missing"
 msgstr "Falta el token de autenticación"
 
-#: gota_api.lua:591
+#: gota_api.lua:552
 msgid "Invalid download target"
 msgstr "Destino de descarga no válido"
 
-#: gota_api.lua:599
+#: gota_api.lua:560
 msgid "Could not create temporary download file: "
 msgstr "No se pudo crear el archivo temporal de descarga: "
 
-#: gota_api.lua:648 gota_api.lua:783
+#: gota_api.lua:609 gota_api.lua:744
 msgid "Response exceeds the configured size limit"
 msgstr "La respuesta supera el límite de tamaño configurado"
 
-#: gota_api.lua:653 gota_api.lua:658 gota_api.lua:663 gota_api.lua:1571
+#: gota_api.lua:614 gota_api.lua:619 gota_api.lua:624 gota_api.lua:1535
 msgid "HTTP error: "
 msgstr "Error HTTP: "
 
-#: gota_api.lua:687 gota_api.lua:891
+#: gota_api.lua:648 gota_api.lua:852
 msgid "Raindrop rejected the request"
 msgstr "Raindrop rechazó la solicitud"
 
-#: gota_api.lua:703
+#: gota_api.lua:664
 msgid "Invalid API endpoint"
 msgstr "Endpoint de API no válido"
 
-#: gota_api.lua:708
+#: gota_api.lua:669
 msgid "Unsupported HTTP method: "
 msgstr "Método HTTP no compatible: "
 
-#: gota_api.lua:714
+#: gota_api.lua:675
 msgid "Unsupported response mode"
 msgstr "Modo de respuesta no compatible"
 
-#: gota_api.lua:718
+#: gota_api.lua:679
 msgid "Invalid response size limit"
 msgstr "Límite de tamaño de respuesta no válido"
 
-#: gota_api.lua:728
+#: gota_api.lua:689
 msgid "File response mode is only supported for permanent copies"
 msgstr "El modo de archivo solo se admite para copias permanentes"
 
-#: gota_api.lua:755
+#: gota_api.lua:716
 msgid "Unexpected redirect from server: "
 msgstr "Redirección inesperada del servidor: "
 
-#: gota_api.lua:758
+#: gota_api.lua:719
 msgid "Too many redirects while downloading the web copy"
 msgstr "Demasiadas redirecciones al descargar la copia web"
 
-#: gota_api.lua:761
+#: gota_api.lua:722
 msgid "Refused an unsafe web-copy redirect"
 msgstr "Se rechazó una redirección no segura de la copia web"
 
-#: gota_api.lua:775
+#: gota_api.lua:736
 msgid "HTTP response did not include a status code"
 msgstr "La respuesta HTTP no incluyó un código de estado"
 
-#: gota_api.lua:792 gota_api.lua:861 gota_article_manager.lua:476
+#: gota_api.lua:753 gota_api.lua:822 gota_article_manager.lua:478
 msgid "Empty server response"
 msgstr "Respuesta vacía del servidor"
 
-#: gota_api.lua:805
+#: gota_api.lua:766
 msgid "Unsupported server content encoding: "
 msgstr "Codificación de contenido del servidor no compatible: "
 
-#: gota_api.lua:822 gota_api.lua:849
+#: gota_api.lua:783 gota_api.lua:810
 msgid "Decompressed response exceeds the configured size limit"
 msgstr "La respuesta descomprimida supera el límite de tamaño configurado"
 
-#: gota_api.lua:825 gota_api.lua:852
+#: gota_api.lua:786 gota_api.lua:813
 msgid "Could not decode gzip response: "
 msgstr "No se pudo descomprimir la respuesta gzip: "
 
-#: gota_api.lua:835
+#: gota_api.lua:796
 msgid "Could not finalize decompressed response: "
 msgstr "No se pudo finalizar la respuesta descomprimida: "
 
-#: gota_api.lua:870 gota_api.lua:892
+#: gota_api.lua:831 gota_api.lua:853
 msgid "API error: "
 msgstr "Error de API: "
 
-#: gota_api.lua:879
+#: gota_api.lua:840
 msgid "Could not finalize downloaded file: "
 msgstr "No se pudo finalizar el archivo descargado: "
 
-#: gota_api.lua:897
+#: gota_api.lua:858
 msgid "Invalid JSON response: "
 msgstr "Respuesta JSON no válida: "
 
-#: gota_api.lua:905
+#: gota_api.lua:866
 msgid "Server error: "
 msgstr "Error del servidor: "
 
-#: gota_api.lua:914
+#: gota_api.lua:875
 msgid "Raindrop denied permission for this item or collection."
 msgstr "Raindrop denegó el permiso para este elemento o colección."
 
-#: gota_api.lua:919
+#: gota_api.lua:880
 msgid " (rate limit remaining: "
 msgstr " (límite de solicitudes restante: "
 
-#: gota_api.lua:923
+#: gota_api.lua:884
 msgid " (retry after "
 msgstr " (reintentar después de "
 
-#: gota_api.lua:924
+#: gota_api.lua:885
 msgid " seconds)"
 msgstr " segundos)"
 
-#: gota_api.lua:964
+#: gota_api.lua:925
 msgid "; the server may have applied this change. Reload the item before trying again"
 msgstr "; el servidor puede haber guardado el cambio. Recarga el elemento antes de intentarlo de nuevo"
 
-#: gota_api.lua:981
+#: gota_api.lua:942
 msgid "; please retry later"
 msgstr "; inténtalo de nuevo más tarde"
 
-#: gota_api.lua:990
+#: gota_api.lua:951
 msgid " attempts: "
 msgstr " intentos: "
 
-#: gota_api.lua:990
+#: gota_api.lua:951
 msgid "Failed after "
 msgstr "Falló después de "
 
-#: gota_api.lua:1002
+#: gota_api.lua:963
 #, lua-format
 msgid "Raindrop rate limit reached. Try again in %d seconds."
 msgstr "Se alcanzó el límite de solicitudes de Raindrop. Vuelve a intentarlo en %d segundos."
 
-#: gota_api.lua:1042
+#: gota_api.lua:1003
 msgid "Account changed while the request was running; please reload"
 msgstr "La cuenta cambió durante la petición; vuelve a cargar los datos"
 
-#: gota_api.lua:1249
+#: gota_api.lua:1154
+msgid "Invalid API response envelope for "
+msgstr "Respuesta de API no válida para "
+
+#: gota_api.lua:1211
 msgid "Invalid collections response envelope"
 msgstr "Respuesta de colecciones no válida"
 
-#: gota_api.lua:1297
+#: gota_api.lua:1259
 msgid "Collection groups are unavailable"
 msgstr "Los grupos de colecciones no están disponibles"
 
-#: gota_api.lua:1307
+#: gota_api.lua:1269
 msgid "Child collections are unavailable"
 msgstr "Las subcolecciones no están disponibles"
 
-#: gota_api.lua:1378
+#: gota_api.lua:1338
 msgid "Invalid search options"
 msgstr "Opciones de búsqueda no válidas"
 
-#: gota_api.lua:1408
+#: gota_api.lua:1366
 msgid "Invalid filter options"
 msgstr "Opciones de filtro no válidas"
 
-#: gota_api.lua:1411
+#: gota_api.lua:1369
 msgid "Invalid tag sort order"
 msgstr "Orden de etiquetas no válido"
 
-#: gota_api.lua:1420
+#: gota_api.lua:1382
 msgid "Invalid filters response"
 msgstr "Respuesta de filtros no válida"
 
-#: gota_api.lua:1452
+#: gota_api.lua:1416
 msgid "Invalid user statistics response"
 msgstr "Respuesta de estadísticas no válida"
 
-#: gota_api.lua:1458
+#: gota_api.lua:1422
 msgid "Invalid bookmark update"
 msgstr "Actualización de marcador no válida"
 
-#: gota_api.lua:1463
+#: gota_api.lua:1427
 msgid "Unsupported bookmark field: "
 msgstr "Campo de marcador no compatible: "
 
-#: gota_api.lua:1467
+#: gota_api.lua:1431
 msgid "Favorite must be true or false"
 msgstr "Favorito debe ser verdadero o falso"
 
-#: gota_api.lua:1471 gota_dialogs.lua:755
+#: gota_api.lua:1435 gota_dialogs.lua:485
 msgid "Note must contain at most 10,000 characters"
 msgstr "La nota puede contener como máximo 10.000 caracteres"
 
-#: gota_api.lua:1475 gota_api.lua:1481 gota_api.lua:1485
+#: gota_api.lua:1439 gota_api.lua:1445 gota_api.lua:1449
 msgid "Tags must be a list"
 msgstr "Las etiquetas deben ser una lista"
 
-#: gota_api.lua:1488
+#: gota_api.lua:1452
 msgid "Tags must be non-empty text values"
 msgstr "Las etiquetas deben contener texto"
 
-#: gota_api.lua:1499
+#: gota_api.lua:1463
 msgid "Bookmark update cannot be empty"
 msgstr "La actualización del marcador no puede estar vacía"
 
-#: gota_api.lua:1509
+#: gota_api.lua:1473
 msgid "Could not encode bookmark update: "
 msgstr "No se pudo codificar la actualización del marcador: "
 
-#: gota_api.lua:1519
+#: gota_api.lua:1483
 msgid "Invalid bookmark update response"
 msgstr "Respuesta de actualización no válida"
 
-#: gota_api.lua:1529
+#: gota_api.lua:1493
 msgid "Current collection is required before moving to Trash"
 msgstr "Se necesita la colección actual antes de mover a la papelera"
 
-#: gota_api.lua:1534
+#: gota_api.lua:1498
 msgid "Refusing to permanently delete an item already in Trash"
 msgstr "Se rechazó eliminar definitivamente un elemento que ya está en la papelera"
 
-#: gota_api.lua:1541
+#: gota_api.lua:1505
 msgid "Invalid Trash response"
 msgstr "Respuesta de la papelera no válida"
 
-#: gota_article_manager.lua:111
+#: gota_article_manager.lua:112
 #, lua-format
 msgid "Permanent copy is %.1f MiB; configured limit is %.1f MiB"
 msgstr "La copia permanente ocupa %.1f MiB; el límite configurado es %.1f MiB"
 
-#: gota_article_manager.lua:239
-msgid "The offline copy is no longer available; download it again"
-msgstr "La copia offline ya no está disponible; descárgala de nuevo"
-
-#: gota_article_manager.lua:408 gota_article_manager.lua:435
-msgid "Invalid article data"
-msgstr "Datos del artículo no válidos"
-
-#: gota_article_manager.lua:418
-msgid "Loading full content..."
-msgstr "Cargando contenido completo…"
-
-#: gota_article_manager.lua:456 gota_ui_builder.lua:559
-msgid "The web copy is not available"
-msgstr "La copia web no está disponible"
-
-#: gota_article_manager.lua:466
-msgid "Loading web copy text..."
-msgstr "Cargando el texto de la copia web…"
-
-#: gota_article_manager.lua:493
-msgid "Reloading article..."
-msgstr "Recargando artículo…"
-
-#: gota_article_manager.lua:507
-msgid "The article does not yet have a web copy available"
-msgstr "El artículo todavía no tiene una copia web disponible"
-
-#: gota_article_manager.lua:511
-msgid "Error reloading article: "
-msgstr "Error al recargar el artículo: "
-
-#: gota_article_manager.lua:511 gota_dialogs.lua:86 gota_dialogs.lua:208
-#: gota_dialogs.lua:227 gota_dialogs.lua:253 main.lua:676 main.lua:704
-#: main.lua:810 main.lua:971 main.lua:1082 main.lua:1091 main.lua:1310
-#: main.lua:1387 main.lua:1438 main.lua:1482 main.lua:1540
-msgid "Unknown error"
-msgstr "Error desconocido"
-
-#: gota_article_manager.lua:519
-msgid "No content available"
-msgstr "No hay contenido disponible"
-
-#: gota_article_manager.lua:528
-msgid "This article is already open in the reader"
-msgstr "Este artículo ya está abierto en el lector"
-
-#: gota_article_manager.lua:538
-msgid "Error creating temporary reader directory"
-msgstr "Error al crear la carpeta temporal del lector"
-
-#: gota_article_manager.lua:552
-msgid "Preparing article..."
-msgstr "Preparando artículo..."
-
-#: gota_article_manager.lua:557
-msgid "Could not download article for reader: "
-msgstr "No se pudo descargar el artículo para el lector: "
-
-#: gota_article_manager.lua:558 gota_article_manager.lua:738
-#: gota_article_manager.lua:787 main.lua:1132
-msgid "unknown error"
-msgstr "error desconocido"
-
-#: gota_article_manager.lua:693
-msgid "No content available to download"
-msgstr "No hay contenido disponible para descargar"
-
-#: gota_article_manager.lua:704 gota_article_manager.lua:770
+#: gota_article_manager.lua:215 gota_article_manager.lua:706
+#: gota_article_manager.lua:772
 msgid "Error creating export directory"
 msgstr "Error al crear la carpeta de exportación"
 
-#: gota_article_manager.lua:713
+#: gota_article_manager.lua:241
+msgid "The offline copy is no longer available; download it again"
+msgstr "La copia offline ya no está disponible; descárgala de nuevo"
+
+#: gota_article_manager.lua:410 gota_article_manager.lua:437
+msgid "Invalid article data"
+msgstr "Datos del artículo no válidos"
+
+#: gota_article_manager.lua:420
+msgid "Loading full content..."
+msgstr "Cargando contenido completo…"
+
+#: gota_article_manager.lua:458 gota_ui_builder.lua:563
+msgid "The web copy is not available"
+msgstr "La copia web no está disponible"
+
+#: gota_article_manager.lua:468
+msgid "Loading web copy text..."
+msgstr "Cargando el texto de la copia web…"
+
+#: gota_article_manager.lua:495
+msgid "Reloading article..."
+msgstr "Recargando artículo…"
+
+#: gota_article_manager.lua:509
+msgid "The article does not yet have a web copy available"
+msgstr "El artículo todavía no tiene una copia web disponible"
+
+#: gota_article_manager.lua:513
+msgid "Error reloading article: "
+msgstr "Error al recargar el artículo: "
+
+#: gota_article_manager.lua:513 gota_dialogs.lua:125 gota_dialogs.lua:246
+#: gota_dialogs.lua:265 gota_dialogs.lua:290 main.lua:679 main.lua:702
+#: main.lua:809 main.lua:960 main.lua:1067 main.lua:1076 main.lua:1304
+#: main.lua:1389 main.lua:1444 main.lua:1488 main.lua:1546
+msgid "Unknown error"
+msgstr "Error desconocido"
+
+#: gota_article_manager.lua:521
+msgid "No content available"
+msgstr "No hay contenido disponible"
+
+#: gota_article_manager.lua:530
+msgid "This article is already open in the reader"
+msgstr "Este artículo ya está abierto en el lector"
+
+#: gota_article_manager.lua:540
+msgid "Error creating temporary reader directory"
+msgstr "Error al crear la carpeta temporal del lector"
+
+#: gota_article_manager.lua:554 main.lua:1225
+msgid "Preparing article..."
+msgstr "Preparando artículo..."
+
+#: gota_article_manager.lua:559
+msgid "Could not download article for reader: "
+msgstr "No se pudo descargar el artículo para el lector: "
+
+#: gota_article_manager.lua:560 gota_article_manager.lua:740
+#: gota_article_manager.lua:789 main.lua:1117
+msgid "unknown error"
+msgstr "error desconocido"
+
+#: gota_article_manager.lua:695
+msgid "No content available to download"
+msgstr "No hay contenido disponible para descargar"
+
+#: gota_article_manager.lua:715
 msgid "An export with notes already uses this file name. Rename or move it to save the original copy."
 msgstr "Una exportación con notas ya usa este nombre de archivo. Renómbrala o muévela para guardar la copia original."
 
-#: gota_article_manager.lua:719
+#: gota_article_manager.lua:721
 msgid "This article cannot be saved: invalid identifier"
 msgstr "No se puede guardar este artículo: identificador no válido"
 
-#: gota_article_manager.lua:727
+#: gota_article_manager.lua:729
 msgid "Close this article before updating its offline copy"
 msgstr "Cierra este artículo antes de actualizar su copia offline"
 
-#: gota_article_manager.lua:734
+#: gota_article_manager.lua:736
 msgid "Saving permanent copy..."
 msgstr "Guardando copia permanente..."
 
-#: gota_article_manager.lua:738 gota_article_manager.lua:787
+#: gota_article_manager.lua:740 gota_article_manager.lua:789
 msgid "Error writing file: "
 msgstr "Error escribiendo archivo: "
 
-#: gota_article_manager.lua:755
+#: gota_article_manager.lua:757
 msgid "No notes or highlights available to download"
 msgstr "No hay notas o resaltados disponibles para descargar"
 
-#: gota_content_processor.lua:278 gota_ui_builder.lua:80
+#: gota_content_processor.lua:278 gota_ui_builder.lua:79
 msgid "Blue"
 msgstr "Azul"
 
-#: gota_content_processor.lua:279 gota_ui_builder.lua:80
+#: gota_content_processor.lua:279 gota_ui_builder.lua:79
 msgid "Brown"
 msgstr "Marrón"
 
-#: gota_content_processor.lua:280 gota_ui_builder.lua:80
+#: gota_content_processor.lua:280 gota_ui_builder.lua:79
 msgid "Cyan"
 msgstr "Cian"
 
-#: gota_content_processor.lua:281 gota_ui_builder.lua:80
+#: gota_content_processor.lua:281 gota_ui_builder.lua:79
 msgid "Gray"
 msgstr "Gris"
 
-#: gota_content_processor.lua:282 gota_ui_builder.lua:81
+#: gota_content_processor.lua:282 gota_ui_builder.lua:80
 msgid "Green"
 msgstr "Verde"
 
-#: gota_content_processor.lua:283 gota_ui_builder.lua:81
+#: gota_content_processor.lua:283 gota_ui_builder.lua:80
 msgid "Indigo"
 msgstr "Índigo"
 
-#: gota_content_processor.lua:284 gota_ui_builder.lua:81
+#: gota_content_processor.lua:284 gota_ui_builder.lua:80
 msgid "Orange"
 msgstr "Naranja"
 
-#: gota_content_processor.lua:285 gota_ui_builder.lua:81
+#: gota_content_processor.lua:285 gota_ui_builder.lua:80
 msgid "Pink"
 msgstr "Rosa"
 
-#: gota_content_processor.lua:286 gota_ui_builder.lua:82
+#: gota_content_processor.lua:286 gota_ui_builder.lua:81
 msgid "Purple"
 msgstr "Morado"
 
-#: gota_content_processor.lua:287 gota_ui_builder.lua:82
+#: gota_content_processor.lua:287 gota_ui_builder.lua:81
 msgid "Red"
 msgstr "Rojo"
 
-#: gota_content_processor.lua:288 gota_ui_builder.lua:82
+#: gota_content_processor.lua:288 gota_ui_builder.lua:81
 msgid "Teal"
 msgstr "Turquesa"
 
-#: gota_content_processor.lua:289 gota_ui_builder.lua:82
+#: gota_content_processor.lua:289 gota_ui_builder.lua:81
 msgid "Yellow"
 msgstr "Amarillo"
 
-#: gota_content_processor.lua:562 gota_content_processor.lua:1174
-#: gota_content_processor.lua:1201 gota_content_processor.lua:1281
-#: gota_dialogs.lua:789 gota_ui_builder.lua:361 gota_ui_builder.lua:436
-#: main.lua:937
+#: gota_content_processor.lua:571 gota_content_processor.lua:1195
+#: gota_content_processor.lua:1249 gota_dialogs.lua:518 gota_ui_builder.lua:360
+#: gota_ui_builder.lua:361 gota_ui_builder.lua:437 main.lua:926
 msgid "Untitled"
 msgstr "Sin título"
 
-#: gota_content_processor.lua:566 gota_content_processor.lua:1186
-#: gota_content_processor.lua:1228
+#: gota_content_processor.lua:578 gota_content_processor.lua:1192
 msgid "Source: "
 msgstr "Fuente: "
 
-#: gota_content_processor.lua:846
+#: gota_content_processor.lua:851
 msgid "Article content is not yet available. The web copy is still being generated or is unavailable."
 msgstr "El contenido del artículo aún no está disponible. La copia web se está generando o no está disponible."
 
-#: gota_content_processor.lua:858
+#: gota_content_processor.lua:863
 msgid "Original URL:"
 msgstr "URL original:"
 
-#: gota_content_processor.lua:870 gota_content_processor.lua:902
-#: gota_content_processor.lua:1178 gota_content_processor.lua:1323
+#: gota_content_processor.lua:875 gota_content_processor.lua:907
+#: gota_content_processor.lua:1200 gota_content_processor.lua:1291
 msgid "Notes:"
 msgstr "Notas:"
 
-#: gota_content_processor.lua:879 gota_content_processor.lua:1205
-#: gota_content_processor.lua:1328
+#: gota_content_processor.lua:884 gota_content_processor.lua:1176
 msgid "Highlights:"
 msgstr "Resaltados:"
 
-#: gota_content_processor.lua:1181
-msgid "This article has no notes"
-msgstr "Este artículo no tiene notas"
-
-#: gota_content_processor.lua:1191 gota_content_processor.lua:1233
-#: gota_content_processor.lua:1298 main.lua:393
-msgid "Saved: "
-msgstr "Guardado: "
-
-#: gota_content_processor.lua:1215 gota_content_processor.lua:1265
-#: gota_content_processor.lua:1338
-msgid "Note: "
-msgstr "Nota: "
-
-#: gota_content_processor.lua:1222
-msgid "This article has no highlights"
-msgstr "Este artículo no tiene resaltados"
-
-#: gota_content_processor.lua:1258 main.lua:1415 main.lua:1427
-msgid "Highlight"
-msgstr "Resaltado"
-
-#: gota_content_processor.lua:1261 gota_ui_builder.lua:688
+#: gota_content_processor.lua:1180 gota_content_processor.lua:1229
+#: gota_ui_builder.lua:689
 msgid "Highlight without text"
 msgstr "Resaltado sin texto"
 
-#: gota_content_processor.lua:1268
+#: gota_content_processor.lua:1182 gota_content_processor.lua:1233
+msgid "Note: "
+msgstr "Nota: "
+
+#: gota_content_processor.lua:1193 gota_content_processor.lua:1266 main.lua:397
+msgid "Saved: "
+msgstr "Guardado: "
+
+#: gota_content_processor.lua:1200
+msgid "This article has no notes"
+msgstr "Este artículo no tiene notas"
+
+#: gota_content_processor.lua:1205
+msgid "This article has no highlights"
+msgstr "Este artículo no tiene resaltados"
+
+#: gota_content_processor.lua:1227 main.lua:1421 main.lua:1422 main.lua:1433
+msgid "Highlight"
+msgstr "Resaltado"
+
+#: gota_content_processor.lua:1236
 msgid "Color: "
 msgstr "Color: "
 
-#: gota_content_processor.lua:1271
+#: gota_content_processor.lua:1239
 msgid "Created: "
 msgstr "Creado: "
 
-#: gota_content_processor.lua:1273 gota_content_processor.lua:1290
+#: gota_content_processor.lua:1241 gota_content_processor.lua:1258
 msgid "URL: "
 msgstr "URL: "
 
-#: gota_content_processor.lua:1285
+#: gota_content_processor.lua:1253
 msgid "Warning: this link is marked as broken"
 msgstr "Aviso: este enlace está marcado como roto"
 
-#: gota_content_processor.lua:1287
+#: gota_content_processor.lua:1255
 msgid "Favorite: "
 msgstr "Favorito: "
 
-#: gota_content_processor.lua:1287
+#: gota_content_processor.lua:1255
 msgid "No"
 msgstr "No"
 
-#: gota_content_processor.lua:1287
+#: gota_content_processor.lua:1255
 msgid "Yes"
 msgstr "Sí"
 
-#: gota_content_processor.lua:1294
+#: gota_content_processor.lua:1262
 msgid "Domain: "
 msgstr "Dominio: "
 
-#: gota_content_processor.lua:1300
+#: gota_content_processor.lua:1268
 msgid "Updated: "
 msgstr "Actualizado: "
 
-#: gota_content_processor.lua:1302
+#: gota_content_processor.lua:1270
 msgid "Reminder: "
 msgstr "Recordatorio: "
 
-#: gota_content_processor.lua:1307 gota_ui_builder.lua:72
+#: gota_content_processor.lua:1275 gota_ui_builder.lua:71
 msgid "Link"
 msgstr "Enl."
 
-#: gota_content_processor.lua:1308 gota_dialogs.lua:484 main.lua:1210
+#: gota_content_processor.lua:1276 gota_search_dialog.lua:23 main.lua:1195
 msgid "Article"
 msgstr "Artículo"
 
-#: gota_content_processor.lua:1309 gota_dialogs.lua:485
+#: gota_content_processor.lua:1277 gota_search_dialog.lua:23
 msgid "Image"
 msgstr "Imagen"
 
-#: gota_content_processor.lua:1310 gota_dialogs.lua:486
+#: gota_content_processor.lua:1278 gota_search_dialog.lua:24
 msgid "Video"
 msgstr "Vídeo"
 
-#: gota_content_processor.lua:1311 gota_dialogs.lua:488
+#: gota_content_processor.lua:1279 gota_search_dialog.lua:24
 msgid "Document"
 msgstr "Documento"
 
-#: gota_content_processor.lua:1312 gota_dialogs.lua:487
+#: gota_content_processor.lua:1280 gota_search_dialog.lua:24
 msgid "Audio"
 msgstr "Audio"
 
-#: gota_content_processor.lua:1314
+#: gota_content_processor.lua:1282
 msgid "Type: "
 msgstr "Tipo: "
 
-#: gota_content_processor.lua:1318
+#: gota_content_processor.lua:1286
 msgid "Excerpt:"
 msgstr "Extracto:"
 
-#: gota_content_processor.lua:1347
+#: gota_content_processor.lua:1300
 msgid "Tags: "
 msgstr "Etiquetas: "
 
-#: gota_content_processor.lua:1351
+#: gota_content_processor.lua:1304
 msgid "File: "
 msgstr "Archivo: "
 
-#: gota_content_processor.lua:1352
+#: gota_content_processor.lua:1305
 msgid "File type: "
 msgstr "Tipo de archivo: "
 
-#: gota_content_processor.lua:1354 gota_dialogs.lua:350
+#: gota_content_processor.lua:1307 gota_dialogs.lua:381
 msgid "File size: "
 msgstr "Tamaño del archivo: "
 
-#: gota_content_processor.lua:1360
+#: gota_content_processor.lua:1313
 msgid "Creator: "
 msgstr "Creador: "
 
-#: gota_content_processor.lua:1365
+#: gota_content_processor.lua:1318
 msgid "Available"
 msgstr "Disponible"
 
-#: gota_content_processor.lua:1365
+#: gota_content_processor.lua:1318
 msgid "Web copy: "
 msgstr "Copia web: "
 
-#: gota_content_processor.lua:1368
+#: gota_content_processor.lua:1321
 msgid "Size: "
 msgstr "Tamaño: "
 
-#: gota_content_processor.lua:1371
+#: gota_content_processor.lua:1324
 msgid "Permanent copy created: "
 msgstr "Copia permanente creada: "
 
-#: gota_content_processor.lua:1374
+#: gota_content_processor.lua:1327
 msgid "Ready"
 msgstr "Disponible"
 
-#: gota_content_processor.lua:1375
+#: gota_content_processor.lua:1328
 msgid "Retrying"
 msgstr "Reintentando"
 
-#: gota_content_processor.lua:1376
+#: gota_content_processor.lua:1329
 msgid "Failed"
 msgstr "Fallido"
 
-#: gota_content_processor.lua:1377
+#: gota_content_processor.lua:1330
 msgid "Invalid origin"
 msgstr "Origen no válido"
 
-#: gota_content_processor.lua:1378
+#: gota_content_processor.lua:1331
 msgid "Timeout"
 msgstr "Tiempo de espera agotado"
 
-#: gota_content_processor.lua:1379
+#: gota_content_processor.lua:1332
 msgid "Invalid size"
 msgstr "Tamaño no válido"
 
-#: gota_content_processor.lua:1381
+#: gota_content_processor.lua:1334
 msgid "Web copy status: "
 msgstr "Estado de la copia web: "
 
-#: gota_dialogs.lua:33
+#: gota_dialogs.lua:57 gota_dialogs.lua:77
 msgid "Raindrop.io Access Token"
 msgstr "Token de acceso de Raindrop.io"
 
-#: gota_dialogs.lua:34
-msgid ""
-"TEST TOKEN (Recommended and currently supported):\n"
-"• Go to: https://app.raindrop.io/settings/integrations\n"
-"• Create a new application\n"
-"• Copy the 'Test token'\n"
-"\n"
-"Gota is intended for personal integrations. OAuth sign-in and token refresh are not implemented.\n"
-"\n"
-"HTTPS server verification is enabled by default. If your device cannot verify certificates, you can explicitly disable verification in Gota settings for compatibility. Treat the token as a password.\n"
-"\n"
-"Paste the token here:"
-msgstr ""
-"TOKEN DE PRUEBA (recomendado y compatible actualmente):\n"
-"• Ve a: https://app.raindrop.io/settings/integrations\n"
-"• Crea una aplicación nueva\n"
-"• Copia el «Test token»\n"
-"\n"
-"Gota está pensado para integraciones personales. El inicio de sesión con OAuth y la renovación de tokens aún no están implementados.\n"
-"\n"
-"La verificación del servidor HTTPS está activada por defecto. Si tu dispositivo no puede verificar certificados, puedes desactivarla expresamente en los ajustes de Gota por compatibilidad. Trata el token como una contraseña.\n"
-"\n"
-"Pega el token aquí:"
+#: gota_dialogs.lua:58
+msgid "Paste the test token"
+msgstr "Pega el token de prueba"
 
-#: gota_dialogs.lua:40 gota_dialogs.lua:111 gota_dialogs.lua:162
-#: gota_dialogs.lua:238 gota_dialogs.lua:261 gota_dialogs.lua:299
-#: gota_dialogs.lua:580 gota_dialogs.lua:635 gota_dialogs.lua:751
-#: gota_dialogs.lua:774 gota_dialogs.lua:791 main.lua:1065
+#: gota_dialogs.lua:67 gota_dialogs.lua:195 gota_dialogs.lua:275
+#: gota_dialogs.lua:330 gota_dialogs.lua:448 gota_dialogs.lua:481
+#: gota_dialogs.lua:504 gota_search_dialog.lua:73 main.lua:1051
 msgid "Cancel"
 msgstr "Cancelar"
 
-#: gota_dialogs.lua:47
+#: gota_dialogs.lua:74
+msgid "Help"
+msgstr "Ayuda"
+
+#: gota_dialogs.lua:78
+msgid "Open this page on another device"
+msgstr "Abre esta página en otro dispositivo"
+
+#: gota_dialogs.lua:80
+msgid "Create an app, copy its test token and paste it in Gota. Gota uses a personal token and does not support OAuth sign-in."
+msgstr "Crea una aplicación, copia su token de prueba y pégalo en Gota. Gota utiliza un token personal y no admite el inicio de sesión con OAuth."
+
+#: gota_dialogs.lua:81
+msgid "Keep the token private. It is stored as plain text on this device. Leave HTTPS verification enabled."
+msgstr "Guarda el token en privado. Se almacena como texto sin cifrar en este dispositivo. Mantén activa la verificación HTTPS."
+
+#: gota_dialogs.lua:86
 msgid "Test"
 msgstr "Probar"
 
-#: gota_dialogs.lua:57 gota_dialogs.lua:60
+#: gota_dialogs.lua:96 gota_dialogs.lua:99
 msgid "Please enter a token to test"
 msgstr "Introduce un token para probarlo"
 
-#: gota_dialogs.lua:65 gota_dialogs.lua:245 gota_dialogs.lua:581
-#: gota_dialogs.lua:752 gota_dialogs.lua:775
+#: gota_dialogs.lua:104 gota_dialogs.lua:282 gota_dialogs.lua:482
+#: gota_dialogs.lua:505 gota_search_dialog.lua:74
 msgid "Save"
 msgstr "Guardar"
 
-#: gota_dialogs.lua:73 gota_dialogs.lua:89
+#: gota_dialogs.lua:112 gota_dialogs.lua:128
 msgid "Please enter a valid token"
 msgstr "Introduce un token válido"
 
-#: gota_dialogs.lua:78
+#: gota_dialogs.lua:117
 msgid "Warning: Token seems very short, but it will be saved anyway"
 msgstr "Advertencia: el token parece muy corto, pero se guardará de todos modos"
 
-#: gota_dialogs.lua:84
+#: gota_dialogs.lua:123
 msgid "Token saved successfully"
 msgstr "Token guardado correctamente"
 
-#: gota_dialogs.lua:86 main.lua:623 main.lua:750 main.lua:1044
+#: gota_dialogs.lua:125 main.lua:627 main.lua:749 main.lua:1030
 msgid "Error saving configuration: "
 msgstr "Error al guardar la configuración: "
 
-#: gota_dialogs.lua:107
+#: gota_dialogs.lua:152
 msgid "Remove the local access token?"
 msgstr "¿Eliminar el token de acceso local?"
 
-#: gota_dialogs.lua:108
+#: gota_dialogs.lua:153
 msgid "This removes Gota's local copy. It does not revoke the token in Raindrop.io."
 msgstr "Esto elimina la copia local de Gota. No revoca el token en Raindrop.io."
 
-#: gota_dialogs.lua:116
+#: gota_dialogs.lua:154
 msgid "Remove token"
 msgstr "Eliminar token"
 
-#: gota_dialogs.lua:137 gota_dialogs.lua:231
+#: gota_dialogs.lua:166 gota_dialogs.lua:269
 msgid "Export folder"
 msgstr "Carpeta de exportación"
 
-#: gota_dialogs.lua:138
-msgid "Saved copies and annotated exports are written here. The full reader uses a temporary file instead."
-msgstr "Aquí se guardan las copias originales y las exportaciones anotadas. El lector completo usa un archivo temporal."
-
-#: gota_dialogs.lua:139
+#: gota_dialogs.lua:169
 msgid "Current folder"
 msgstr "Carpeta actual"
 
-#: gota_dialogs.lua:140 gota_dialogs.lua:233
+#: gota_dialogs.lua:171
 msgid "Full path"
 msgstr "Ruta completa"
 
-#: gota_dialogs.lua:144
+#: gota_dialogs.lua:172
+msgid "Saved copies and annotated exports are written here. The full reader uses a temporary file instead."
+msgstr "Aquí se guardan las copias originales y las exportaciones anotadas. El lector completo usa un archivo temporal."
+
+#: gota_dialogs.lua:177
 msgid "Browse folders"
 msgstr "Explorar carpetas"
 
-#: gota_dialogs.lua:153
+#: gota_dialogs.lua:186
 msgid "Enter folder name manually"
 msgstr "Introducir la carpeta manualmente"
 
-#: gota_dialogs.lua:184
-msgid "Long-press a folder to choose it"
-msgstr "Mantén pulsada una carpeta para elegirla"
-
-#: gota_dialogs.lua:198
-msgid "Please select a folder inside the KOReader data folder"
-msgstr "Selecciona una carpeta dentro de la carpeta de datos de KOReader"
-
-#: gota_dialogs.lua:206 gota_dialogs.lua:225
+#: gota_dialogs.lua:211
 msgid "Folder configured: "
 msgstr "Carpeta configurada: "
 
-#: gota_dialogs.lua:208 gota_dialogs.lua:227
+#: gota_dialogs.lua:222
+msgid "Long-press a folder to choose it"
+msgstr "Mantén pulsada una carpeta para elegirla"
+
+#: gota_dialogs.lua:236
+msgid "Please select a folder inside the KOReader data folder"
+msgstr "Selecciona una carpeta dentro de la carpeta de datos de KOReader"
+
+#: gota_dialogs.lua:246 gota_dialogs.lua:265
 msgid "Error saving: "
 msgstr "Error al guardar: "
 
-#: gota_dialogs.lua:232
+#: gota_dialogs.lua:270
 msgid "Enter the folder name for saved copies and annotated exports"
 msgstr "Introduce la carpeta para las copias guardadas y las exportaciones anotadas"
 
-#: gota_dialogs.lua:252
+#: gota_dialogs.lua:289
 msgid "Invalid export folder: "
 msgstr "Carpeta de exportación no válida: "
 
-#: gota_dialogs.lua:259
+#: gota_dialogs.lua:295
 msgid "The folder will be saved as:"
 msgstr "La carpeta se guardará como:"
 
-#: gota_dialogs.lua:264
+#: gota_dialogs.lua:297
 msgid "Use this folder"
 msgstr "Usar esta carpeta"
 
-#: gota_dialogs.lua:275
+#: gota_dialogs.lua:306
 msgid "Please enter a folder name"
 msgstr "Introduce un nombre de carpeta"
 
-#: gota_dialogs.lua:294 main.lua:516
+#: gota_dialogs.lua:325 main.lua:520
 msgid "Search articles"
 msgstr "Buscar artículos"
 
-#: gota_dialogs.lua:309 gota_dialogs.lua:644
+#: gota_dialogs.lua:340 gota_search_dialog.lua:153
 msgid "Search"
 msgstr "Buscar"
 
-#: gota_dialogs.lua:323
+#: gota_dialogs.lua:354
 msgid "Please enter a search term"
 msgstr "Introduce un término de búsqueda"
 
-#: gota_dialogs.lua:341
+#: gota_dialogs.lua:372
 msgid "GOTA PLUGIN DEBUG v"
 msgstr "DEPURACIÓN DEL PLUGIN GOTA v"
 
-#: gota_dialogs.lua:344
+#: gota_dialogs.lua:375
 msgid "configured"
 msgstr "configurado"
 
-#: gota_dialogs.lua:344
+#: gota_dialogs.lua:375
 msgid "not configured"
 msgstr "sin configurar"
 
-#: gota_dialogs.lua:345
+#: gota_dialogs.lua:376
 msgid "Token status: "
 msgstr "Estado del token: "
 
-#: gota_dialogs.lua:346
+#: gota_dialogs.lua:377
 msgid "Configuration file: "
 msgstr "Archivo de configuración: "
 
-#: gota_dialogs.lua:349
+#: gota_dialogs.lua:380
 msgid "File exists: yes"
 msgstr "El archivo existe: sí"
 
-#: gota_dialogs.lua:350
+#: gota_dialogs.lua:381
 msgid "bytes"
 msgstr "octetos"
 
-#: gota_dialogs.lua:351
+#: gota_dialogs.lua:382
 msgid "(Content hidden for security)"
 msgstr "(Contenido oculto por seguridad)"
 
-#: gota_dialogs.lua:353
+#: gota_dialogs.lua:384
 msgid "File exists: no"
 msgstr "El archivo existe: no"
 
-#: gota_dialogs.lua:356
+#: gota_dialogs.lua:387
 msgid "Server URL: "
 msgstr "URL del servidor: "
 
-#: gota_dialogs.lua:357
+#: gota_dialogs.lua:388
 msgid "KOReader target: "
 msgstr "Versión objetivo de KOReader: "
 
-#: gota_dialogs.lua:359
+#: gota_dialogs.lua:390
 msgid "TLS encryption: "
 msgstr "Cifrado TLS: "
 
-#: gota_dialogs.lua:360 gota_dialogs.lua:363
+#: gota_dialogs.lua:391 gota_dialogs.lua:394
 msgid "available"
 msgstr "disponible"
 
-#: gota_dialogs.lua:360 gota_dialogs.lua:363
+#: gota_dialogs.lua:391 gota_dialogs.lua:394
 msgid "not available"
 msgstr "no disponible"
 
-#: gota_dialogs.lua:361
+#: gota_dialogs.lua:392
 msgid "Remote TLS authentication: "
 msgstr "Autenticación TLS remota: "
 
-#: gota_dialogs.lua:366
+#: gota_dialogs.lua:397
 msgid "Text memory limit: "
 msgstr "Límite de memoria para texto: "
 
-#: gota_dialogs.lua:370
+#: gota_dialogs.lua:401
 msgid "Reader file limit: "
 msgstr "Límite de archivo del lector: "
 
-#: gota_dialogs.lua:374
+#: gota_dialogs.lua:405
 msgid "Modules: API, Compression, Settings, ContentProcessor, GotaReader, UIBuilder, Dialogs, ArticleManager"
 msgstr "Módulos: API, Compression, Settings, ContentProcessor, GotaReader, UIBuilder, Dialogs, ArticleManager"
 
-#: gota_dialogs.lua:377
+#: gota_dialogs.lua:407
 msgid "Debug information — Gota"
 msgstr "Información de depuración — Gota"
 
-#: gota_dialogs.lua:395
+#: gota_dialogs.lua:417
 msgid "Article URL:"
 msgstr "URL del artículo:"
 
-#: gota_dialogs.lua:397
+#: gota_dialogs.lua:419
 msgid "Cannot be opened directly in KOReader."
 msgstr "No se puede abrir directamente en KOReader."
 
-#: gota_dialogs.lua:398
+#: gota_dialogs.lua:420
 msgid "Use this URL to open the article on another device."
 msgstr "Usa esta URL para abrir el artículo en otro dispositivo."
 
-#: gota_dialogs.lua:401
+#: gota_dialogs.lua:422
 msgid "Article link"
 msgstr "Enlace del artículo"
 
-#: gota_dialogs.lua:416
+#: gota_dialogs.lua:426
 msgid "Article information"
 msgstr "Información del artículo"
 
-#: gota_dialogs.lua:466
-msgid "Available tags"
-msgstr "Etiquetas disponibles"
+#: gota_dialogs.lua:442 gota_ui_builder.lua:545
+msgid "Show article URL"
+msgstr "Mostrar URL del artículo"
 
-#: gota_dialogs.lua:466
-msgid "case-insensitive"
-msgstr "sin distinguir mayúsculas y minúsculas"
+#: gota_dialogs.lua:443
+msgid "Save original copy"
+msgstr "Guardar copia original"
 
-#: gota_dialogs.lua:478
-msgid "No tags available"
-msgstr "No hay etiquetas disponibles"
+#: gota_dialogs.lua:446 gota_ui_builder.lua:536
+msgid "Export with notes & highlights"
+msgstr "Exportar con notas y resaltados"
 
-#: gota_dialogs.lua:482
-msgid "Available types"
-msgstr "Tipos disponibles"
+#: gota_dialogs.lua:450 gota_ui_builder.lua:777
+msgid "Actions"
+msgstr "Acciones"
 
-#: gota_dialogs.lua:511 gota_ui_builder.lua:59
-msgid "No active filters"
-msgstr "Sin filtros activos"
-
-#: gota_dialogs.lua:513
-msgid "Enter search criteria"
-msgstr "Introduce los criterios de búsqueda"
-
-#: gota_dialogs.lua:532 gota_ui_builder.lua:49
-msgid "Favorites"
-msgstr "Favoritos"
-
-#: gota_dialogs.lua:533 gota_ui_builder.lua:50
-msgid "No tags"
-msgstr "Sin etiquetas"
-
-#: gota_dialogs.lua:534 gota_ui_builder.lua:51
-msgid "Uploaded files"
-msgstr "Archivos subidos"
-
-#: gota_dialogs.lua:535 gota_ui_builder.lua:52
-msgid "Has reminder"
-msgstr "Con recordatorio"
-
-#: gota_dialogs.lua:536
-msgid "Web archive ready"
-msgstr "Copia web disponible"
-
-#: gota_dialogs.lua:551
-msgid "Match mode: all"
-msgstr "Modo de coincidencia: todos"
-
-#: gota_dialogs.lua:551
-msgid "Match mode: any"
-msgstr "Modo de coincidencia: cualquiera"
-
-#: gota_dialogs.lua:558 gota_ui_builder.lua:758 main.lua:767
-msgid "Close"
-msgstr "Cerrar"
-
-#: gota_dialogs.lua:562
-#, lua-format
-msgid "Quick filters (%d)"
-msgstr "Filtros rápidos (%d)"
-
-#: gota_dialogs.lua:572
-#, lua-format
-msgid "More filters (%d)"
-msgstr "Más filtros (%d)"
-
-#: gota_dialogs.lua:574 gota_ui_builder.lua:55
-msgid "Exclude tag"
-msgstr "Excluir etiqueta"
-
-#: gota_dialogs.lua:575 gota_ui_builder.lua:56
-msgid "Exclude type"
-msgstr "Excluir tipo"
-
-#: gota_dialogs.lua:576
-msgid "Created date: >YYYY-MM-DD"
-msgstr "Fecha de creación: >AAAA-MM-DD"
-
-#: gota_dialogs.lua:577
-msgid "Updated date: <YYYY-MM-DD"
-msgstr "Fecha de actualización: <AAAA-MM-DD"
-
-#: gota_dialogs.lua:591 gota_dialogs.lua:683
-msgid "Unsupported type filter"
-msgstr "Filtro de tipo no compatible"
-
-#: gota_dialogs.lua:612
-msgid "Advanced Search"
-msgstr "Búsqueda avanzada"
-
-#: gota_dialogs.lua:617
-msgid "Search term (optional)"
-msgstr "Término de búsqueda (opcional)"
-
-#: gota_dialogs.lua:621
-msgid "Tag (e.g., 'guides')"
-msgstr "Etiqueta (p. ej., 'guías')"
-
-#: gota_dialogs.lua:625
-msgid "Type (link/article/image/video/audio/document)"
-msgstr "Tipo (link/article/image/video/audio/document)"
-
-#: gota_dialogs.lua:630
-msgid "Quick filters"
-msgstr "Filtros rápidos"
-
-#: gota_dialogs.lua:631
-msgid "More filters"
-msgstr "Más filtros"
-
-#: gota_dialogs.lua:665
-msgid "Please enter at least one search criterion"
-msgstr "Introduce al menos un criterio de búsqueda"
-
-#: gota_dialogs.lua:748 gota_ui_builder.lua:502
+#: gota_dialogs.lua:478 gota_ui_builder.lua:506
 msgid "Edit note"
 msgstr "Editar nota"
 
-#: gota_dialogs.lua:769 gota_ui_builder.lua:503
+#: gota_dialogs.lua:499 gota_ui_builder.lua:507
 msgid "Edit tags"
 msgstr "Editar etiquetas"
 
-#: gota_dialogs.lua:770
+#: gota_dialogs.lua:500
 msgid "Enter one tag per line"
 msgstr "Introduce una etiqueta por línea"
 
-#: gota_dialogs.lua:789
+#: gota_dialogs.lua:520
 msgid "Move to Trash?"
 msgstr "¿Mover a la papelera?"
 
-#: gota_dialogs.lua:792 gota_ui_builder.lua:509
+#: gota_dialogs.lua:521 gota_ui_builder.lua:513
 msgid "Move to Trash"
 msgstr "Mover a la papelera"
 
@@ -1004,61 +898,186 @@ msgstr "No se pudo completar la operación"
 msgid "The network operation could not be started"
 msgstr "No se pudo iniciar la operación de red"
 
-#: gota_operations.lua:69
+#: gota_operations.lua:72
 msgid "Connecting to Raindrop…"
 msgstr "Conectando con Raindrop…"
 
-#: gota_operations.lua:78
+#: gota_operations.lua:81
 msgid "The operation was interrupted. Raindrop may have saved the change; reload the article before trying again."
 msgstr "La operación se interrumpió. Raindrop puede haber guardado el cambio; recarga el artículo antes de intentarlo de nuevo."
 
-#: gota_operations.lua:87
+#: gota_operations.lua:90
 msgid "The account changed during the operation; reopen Gota"
 msgstr "La cuenta cambió durante la operación; vuelve a abrir Gota"
 
-#: gota_operations.lua:92
+#: gota_operations.lua:99
 msgid "No result was received. Raindrop may have saved the change; reload the article before trying again."
 msgstr "No se recibió ningún resultado. Raindrop puede haber guardado el cambio; recarga el artículo antes de intentarlo de nuevo."
 
-#: gota_operations.lua:93
+#: gota_operations.lua:100
 msgid "No result was received from the network operation"
 msgstr "No se recibió ningún resultado de la operación de red"
 
-#: gota_reader.lua:93 gota_reader.lua:99
+#: gota_raindrop.lua:73
+msgid "Unsupported type filter"
+msgstr "Filtro de tipo no compatible"
+
+#: gota_raindrop.lua:86
+msgid "Please enter at least one search criterion"
+msgstr "Introduce al menos un criterio de búsqueda"
+
+#: gota_reader.lua:99 gota_reader.lua:105
 msgid "Error: Could not find HTML file"
 msgstr "Error: no se encontró el archivo HTML"
 
-#: gota_reader.lua:108 gota_reader.lua:116 gota_reader.lua:156
+#: gota_reader.lua:114 gota_reader.lua:122 gota_reader.lua:162
 msgid "Error: Could not open HTML file"
 msgstr "Error: no se pudo abrir el archivo HTML"
 
-#: gota_settings.lua:65
+#: gota_search_dialog.lua:15 gota_ui_builder.lua:48
+msgid "Favorites"
+msgstr "Favoritos"
+
+#: gota_search_dialog.lua:16 gota_ui_builder.lua:49
+msgid "No tags"
+msgstr "Sin etiquetas"
+
+#: gota_search_dialog.lua:17 gota_ui_builder.lua:50
+msgid "Uploaded files"
+msgstr "Archivos subidos"
+
+#: gota_search_dialog.lua:18 gota_ui_builder.lua:51
+msgid "Has reminder"
+msgstr "Con recordatorio"
+
+#: gota_search_dialog.lua:19 gota_ui_builder.lua:52
+msgid "Web copy ready"
+msgstr "Copia web disponible"
+
+#: gota_search_dialog.lua:23
+msgid "Web link"
+msgstr "Enlace web"
+
+#: gota_search_dialog.lua:102
+msgid "Enter tag"
+msgstr "Escribir etiqueta"
+
+#: gota_search_dialog.lua:104
+msgid "Tag (e.g., 'guides')"
+msgstr "Etiqueta (p. ej., 'guías')"
+
+#: gota_search_dialog.lua:107
+msgid "Clear filter"
+msgstr "Quitar filtro"
+
+#: gota_search_dialog.lua:133 main.lua:766
+msgid "Close"
+msgstr "Cerrar"
+
+#: gota_search_dialog.lua:135 gota_search_dialog.lua:158
+msgid "Quick filters"
+msgstr "Filtros rápidos"
+
+#: gota_search_dialog.lua:147 gota_search_dialog.lua:149 main.lua:1359
+#: main.lua:1361
+msgid "Search criteria"
+msgstr "Criterios de búsqueda"
+
+#: gota_search_dialog.lua:149
+msgid "Summary"
+msgstr "Resumen"
+
+#: gota_search_dialog.lua:155
+msgid "Search term (optional)"
+msgstr "Término de búsqueda (opcional)"
+
+#: gota_search_dialog.lua:155 gota_ui_builder.lua:44 main.lua:739
+msgid "Text"
+msgstr "Texto"
+
+#: gota_search_dialog.lua:156 gota_ui_builder.lua:45
+msgid "Tag"
+msgstr "Etiqueta"
+
+#: gota_search_dialog.lua:157 gota_ui_builder.lua:46 main.lua:928
+msgid "Type"
+msgstr "Tipo"
+
+#: gota_search_dialog.lua:159
+msgid "All"
+msgstr "Todos"
+
+#: gota_search_dialog.lua:159
+msgid "Any"
+msgstr "Cualquiera"
+
+#: gota_search_dialog.lua:159
+msgid "Match"
+msgstr "Coincidencia"
+
+#: gota_search_dialog.lua:162 gota_ui_builder.lua:54
+msgid "Exclude tag"
+msgstr "Excluir etiqueta"
+
+#: gota_search_dialog.lua:163 gota_ui_builder.lua:55
+msgid "Exclude type"
+msgstr "Excluir tipo"
+
+#: gota_search_dialog.lua:164 gota_search_dialog.lua:165 gota_ui_builder.lua:56
+msgid "Created"
+msgstr "Creación"
+
+#: gota_search_dialog.lua:165
+msgid "Created date: >YYYY-MM-DD"
+msgstr "Fecha de creación: >AAAA-MM-DD"
+
+#: gota_search_dialog.lua:167 gota_search_dialog.lua:168 gota_ui_builder.lua:57
+msgid "Updated"
+msgstr "Actualización"
+
+#: gota_search_dialog.lua:168
+msgid "Updated date: <YYYY-MM-DD"
+msgstr "Fecha de actualización: <AAAA-MM-DD"
+
+#: gota_search_dialog.lua:170
+msgid "Clear filters"
+msgstr "Borrar filtros"
+
+#: gota_search_dialog.lua:179
+msgid "Advanced Search"
+msgstr "Búsqueda avanzada"
+
+#: gota_settings.lua:66
 msgid "Export path must be text"
 msgstr "La ruta de exportación debe ser texto"
 
-#: gota_settings.lua:66 gota_settings.lua:89
+#: gota_settings.lua:67 gota_settings.lua:90
 msgid "Export path cannot be empty"
 msgstr "La ruta de exportación no puede estar vacía"
 
-#: gota_settings.lua:67
+#: gota_settings.lua:68
 msgid "Export path cannot contain control characters"
 msgstr "La ruta de exportación no puede contener caracteres de control"
 
-#: gota_settings.lua:71
+#: gota_settings.lua:72
 msgid "Export path must be relative to the KOReader data folder"
 msgstr "La ruta de exportación debe ser relativa a la carpeta de datos de KOReader"
 
-#: gota_settings.lua:78
+#: gota_settings.lua:79
 msgid "Export path cannot contain '..'"
 msgstr "La ruta de exportación no puede contener '..'"
 
-#: gota_settings.lua:80
+#: gota_settings.lua:81
 msgid "Export path cannot contain '.'"
 msgstr "La ruta de exportación no puede contener '.'"
 
-#: gota_settings.lua:84
+#: gota_settings.lua:85
 msgid "Export path contains an empty folder name"
 msgstr "La ruta de exportación contiene un nombre de carpeta vacío"
+
+#: gota_settings.lua:210
+msgid "Settings saved, but the previous token may remain in gota.lua.old. Revoke it in Raindrop."
+msgstr "Se guardaron los ajustes, pero el token anterior podría seguir en gota.lua.old. Revócalo en Raindrop."
 
 #: gota_tls.lua:120
 msgid "TLS certificate store is unavailable"
@@ -1072,146 +1091,126 @@ msgstr "Esta instalación de KOReader no puede verificar conexiones HTTPS"
 msgid "TLS certificate does not match the server hostname"
 msgstr "El certificado TLS no corresponde al nombre del servidor"
 
-#: gota_ui_builder.lua:26
+#: gota_ui_builder.lua:25
 #, lua-format
 msgid "Scope: %s"
 msgstr "Ámbito: %s"
 
-#: gota_ui_builder.lua:26
+#: gota_ui_builder.lua:25
 msgid "Scope: all articles"
 msgstr "Ámbito: todos los artículos"
 
-#: gota_ui_builder.lua:27
+#: gota_ui_builder.lua:26
 msgid "subcollections"
 msgstr "subcolecciones"
 
-#: gota_ui_builder.lua:31 main.lua:459 main.lua:467
+#: gota_ui_builder.lua:30 main.lua:463 main.lua:471
 msgid "newest first"
 msgstr "más recientes primero"
 
-#: gota_ui_builder.lua:31 main.lua:460
+#: gota_ui_builder.lua:30 main.lua:464
 msgid "oldest first"
 msgstr "más antiguos primero"
 
-#: gota_ui_builder.lua:32 main.lua:461
+#: gota_ui_builder.lua:31 main.lua:465
 msgid "title A-Z"
 msgstr "título A-Z"
 
-#: gota_ui_builder.lua:32 main.lua:462
+#: gota_ui_builder.lua:31 main.lua:466
 msgid "title Z-A"
 msgstr "título Z-A"
 
-#: gota_ui_builder.lua:33 main.lua:464
+#: gota_ui_builder.lua:32 main.lua:468
 msgid "domain A-Z"
 msgstr "dominio A-Z"
 
-#: gota_ui_builder.lua:33 main.lua:465
+#: gota_ui_builder.lua:32 main.lua:469
 msgid "domain Z-A"
 msgstr "dominio Z-A"
 
-#: gota_ui_builder.lua:34 main.lua:463
+#: gota_ui_builder.lua:33 main.lua:467
 msgid "custom order"
 msgstr "orden personalizado"
 
-#: gota_ui_builder.lua:35
+#: gota_ui_builder.lua:34
 msgid "relevance"
 msgstr "relevancia"
 
-#: gota_ui_builder.lua:37
+#: gota_ui_builder.lua:36
 #, lua-format
 msgid "Sort: %s"
 msgstr "Orden: %s"
 
-#: gota_ui_builder.lua:45 main.lua:741
-msgid "Text"
-msgstr "Texto"
-
-#: gota_ui_builder.lua:46
-msgid "Tag"
-msgstr "Etiqueta"
-
-#: gota_ui_builder.lua:47 main.lua:939
-msgid "Type"
-msgstr "Tipo"
-
-#: gota_ui_builder.lua:53
-msgid "Web copy ready"
-msgstr "Copia web disponible"
-
-#: gota_ui_builder.lua:57
-msgid "Created"
-msgstr "Creación"
-
 #: gota_ui_builder.lua:58
-msgid "Updated"
-msgstr "Actualización"
+msgid "No active filters"
+msgstr "Sin filtros activos"
 
-#: gota_ui_builder.lua:61
+#: gota_ui_builder.lua:60
 msgid "Match: all"
 msgstr "Coincidencia: todos"
 
-#: gota_ui_builder.lua:61
+#: gota_ui_builder.lua:60
 msgid "Match: any"
 msgstr "Coincidencia: cualquiera"
 
-#: gota_ui_builder.lua:71
+#: gota_ui_builder.lua:70
 msgid "Art."
 msgstr "Art."
 
-#: gota_ui_builder.lua:73
+#: gota_ui_builder.lua:72
 msgid "Img."
 msgstr "Img."
 
-#: gota_ui_builder.lua:74
+#: gota_ui_builder.lua:73
 msgid "Vid."
 msgstr "Víd."
 
-#: gota_ui_builder.lua:75
+#: gota_ui_builder.lua:74
 msgid "Doc."
 msgstr "Doc."
 
-#: gota_ui_builder.lua:76
+#: gota_ui_builder.lua:75
 msgid "Aud."
 msgstr "Aud."
 
-#: gota_ui_builder.lua:133 main.lua:944
+#: gota_ui_builder.lua:132 main.lua:933
 msgid "Favorite"
 msgstr "Favorito"
 
-#: gota_ui_builder.lua:134 gota_ui_builder.lua:697 main.lua:951
+#: gota_ui_builder.lua:133 gota_ui_builder.lua:698 main.lua:940
 msgid "Note"
 msgstr "Nota"
 
-#: gota_ui_builder.lua:136
+#: gota_ui_builder.lua:135
 #, lua-format
 msgid "%d highlights"
 msgstr "%d resaltados"
 
-#: gota_ui_builder.lua:138 main.lua:949
+#: gota_ui_builder.lua:137 main.lua:938
 msgid "File"
 msgstr "Archivo"
 
-#: gota_ui_builder.lua:139 main.lua:946
+#: gota_ui_builder.lua:138 main.lua:935
 msgid "Reminder"
 msgstr "Recordatorio"
 
-#: gota_ui_builder.lua:140 main.lua:943
+#: gota_ui_builder.lua:139 main.lua:932
 msgid "Broken link"
 msgstr "Enlace roto"
 
-#: gota_ui_builder.lua:142 main.lua:956
+#: gota_ui_builder.lua:141 main.lua:945
 msgid "Web copy"
 msgstr "Copia web"
 
-#: gota_ui_builder.lua:313
+#: gota_ui_builder.lua:312
 msgid "Collections"
 msgstr "Colecciones"
 
-#: gota_ui_builder.lua:338
+#: gota_ui_builder.lua:337
 msgid "Other collections"
 msgstr "Otras colecciones"
 
-#: gota_ui_builder.lua:353
+#: gota_ui_builder.lua:352
 msgid "No articles available"
 msgstr "No hay artículos disponibles"
 
@@ -1219,263 +1218,261 @@ msgstr "No hay artículos disponibles"
 msgid "You have no collections created"
 msgstr "No tienes colecciones creadas"
 
-#: gota_ui_builder.lua:445
+#: gota_ui_builder.lua:446
 msgid " (read-only)"
 msgstr " (solo lectura)"
 
-#: gota_ui_builder.lua:463
+#: gota_ui_builder.lua:467
 msgid "Open in full reader"
 msgstr "Abrir en el lector completo"
 
-#: gota_ui_builder.lua:469
+#: gota_ui_builder.lua:473
 msgid "View content as plain text"
 msgstr "Ver contenido como texto sin formato"
 
-#: gota_ui_builder.lua:479
+#: gota_ui_builder.lua:483
 msgid "Update offline copy"
 msgstr "Actualizar copia offline"
 
-#: gota_ui_builder.lua:480
+#: gota_ui_builder.lua:484
 msgid "Download to read offline"
 msgstr "Descargar para leer sin conexión"
 
-#: gota_ui_builder.lua:487
+#: gota_ui_builder.lua:491
 msgid "View article information"
 msgstr "Ver información del artículo"
 
-#: gota_ui_builder.lua:493
+#: gota_ui_builder.lua:497
 msgid "Read-only shared collection"
 msgstr "Colección compartida de solo lectura"
 
-#: gota_ui_builder.lua:499
+#: gota_ui_builder.lua:503
 msgid "Remove from favorites"
 msgstr "Quitar de favoritos"
 
-#: gota_ui_builder.lua:500
+#: gota_ui_builder.lua:504
 msgid "Add to favorites"
 msgstr "Añadir a favoritos"
 
-#: gota_ui_builder.lua:505
+#: gota_ui_builder.lua:509
 msgid "Restore / move to collection"
 msgstr "Restaurar / mover a colección"
 
-#: gota_ui_builder.lua:506 main.lua:1513
+#: gota_ui_builder.lua:510 main.lua:1519
 msgid "Move to collection"
 msgstr "Mover a colección"
 
-#: gota_ui_builder.lua:515
+#: gota_ui_builder.lua:519 main.lua:1208
 msgid "View notes"
 msgstr "Ver notas"
 
-#: gota_ui_builder.lua:523
+#: gota_ui_builder.lua:527
 #, lua-format
 msgid "View highlights (%d)"
 msgstr "Ver resaltados (%d)"
 
-#: gota_ui_builder.lua:532 gota_ui_builder.lua:783
-msgid "Export with notes & highlights"
-msgstr "Exportar con notas y resaltados"
-
-#: gota_ui_builder.lua:541 gota_ui_builder.lua:768
-msgid "Show article URL"
-msgstr "Mostrar URL del artículo"
-
-#: gota_ui_builder.lua:549
+#: gota_ui_builder.lua:553
 msgid "The web copy is being generated; try again later"
 msgstr "La copia web se está generando; inténtalo más tarde"
 
-#: gota_ui_builder.lua:550
+#: gota_ui_builder.lua:554
 msgid "Web copy generation has failed"
 msgstr "Falló la generación de la copia web"
 
-#: gota_ui_builder.lua:551
+#: gota_ui_builder.lua:555
 msgid "Could not generate the web copy due to an invalid origin"
 msgstr "No se pudo generar la copia web por un origen no válido"
 
-#: gota_ui_builder.lua:552
+#: gota_ui_builder.lua:556
 msgid "Could not generate the web copy before the timeout"
 msgstr "No se pudo generar la copia web antes de agotar el tiempo de espera"
 
-#: gota_ui_builder.lua:553
+#: gota_ui_builder.lua:557
 msgid "Could not generate the web copy due to excessive size"
 msgstr "No se pudo generar la copia web por su tamaño excesivo"
 
-#: gota_ui_builder.lua:558
+#: gota_ui_builder.lua:562
 msgid "The web copy could not be downloaded; try again"
 msgstr "No se pudo descargar la copia web; inténtalo de nuevo"
 
-#: gota_ui_builder.lua:568
+#: gota_ui_builder.lua:572
 msgid "Try reloading full article"
 msgstr "Intentar recargar el artículo completo"
 
-#: gota_ui_builder.lua:573
+#: gota_ui_builder.lua:577
 msgid "This article has no web copy available"
 msgstr "Este artículo no tiene una copia web disponible"
 
-#: gota_ui_builder.lua:580
+#: gota_ui_builder.lua:584
 msgid "Reload article metadata"
 msgstr "Recargar metadatos del artículo"
 
-#: gota_ui_builder.lua:591
+#: gota_ui_builder.lua:595
 #, lua-format
 msgid "Continue reading (%d%%)"
 msgstr "Continuar leyendo (%d%%)"
 
-#: gota_ui_builder.lua:592
+#: gota_ui_builder.lua:596
 msgid "Continue reading"
 msgstr "Continuar leyendo"
 
-#: gota_ui_builder.lua:612
+#: gota_ui_builder.lua:616
 #, lua-format
 msgid "Raindrop page %d of %d"
 msgstr "Página de Raindrop %d de %d"
 
-#: gota_ui_builder.lua:613
+#: gota_ui_builder.lua:617
 #, lua-format
 msgid "Raindrop page %d"
 msgstr "Página de Raindrop %d"
 
-#: gota_ui_builder.lua:622
+#: gota_ui_builder.lua:626
 msgid "Raindrop: first page"
 msgstr "Raindrop: primera página"
 
-#: gota_ui_builder.lua:629
+#: gota_ui_builder.lua:633
 msgid "Raindrop: previous page"
 msgstr "Raindrop: página anterior"
 
-#: gota_ui_builder.lua:636
+#: gota_ui_builder.lua:640
 msgid "Raindrop: next page"
 msgstr "Raindrop: página siguiente"
 
-#: gota_ui_builder.lua:643
+#: gota_ui_builder.lua:647
 msgid "Raindrop: last page"
 msgstr "Raindrop: última página"
 
-#: gota_ui_builder.lua:652
+#: gota_ui_builder.lua:657
+#, lua-format
+msgid "%d–%d of %d highlights · Raindrop page %d/%d"
+msgstr "%d–%d de %d resaltados · Página de Raindrop %d/%d"
+
+#: gota_ui_builder.lua:658
 #, lua-format
 msgid "%d–%d of %d articles · Raindrop page %d/%d"
 msgstr "%d–%d de %d artículos · página de Raindrop %d/%d"
 
-#: gota_ui_builder.lua:655
+#: gota_ui_builder.lua:661
+#, lua-format
+msgid "%d highlights · Raindrop page %d"
+msgstr "%d resaltados · Página de Raindrop %d"
+
+#: gota_ui_builder.lua:662
 #, lua-format
 msgid "%d articles · Raindrop page %d"
 msgstr "%d artículos · página de Raindrop %d"
 
-#: gota_ui_builder.lua:709
+#: gota_ui_builder.lua:710
 msgid "No highlights available"
 msgstr "No hay resaltados disponibles"
 
-#: gota_ui_builder.lua:762
+#: gota_ui_builder.lua:776
 msgid "Open in reader"
 msgstr "Abrir en el lector"
 
-#: gota_ui_builder.lua:772
-msgid "Save original copy"
-msgstr "Guardar copia original"
-
-#: main.lua:114
+#: main.lua:121
 msgid "Gota: all articles"
 msgstr "Gota: todos los artículos"
 
-#: main.lua:120
+#: main.lua:127
 msgid "Gota: search articles"
 msgstr "Gota: buscar artículos"
 
-#: main.lua:126
+#: main.lua:133
 msgid "Gota: view collections"
 msgstr "Gota: ver colecciones"
 
-#: main.lua:133 main.lua:143 main.lua:151
+#: main.lua:140 main.lua:150 main.lua:158
 msgid "Please configure your Raindrop.io token first"
 msgstr "Configura primero tu token de Raindrop.io"
 
-#: main.lua:137 main.lua:498 main.lua:502 main.lua:828 main.lua:829
-#: main.lua:1537
+#: main.lua:144 main.lua:502 main.lua:506 main.lua:827 main.lua:828
+#: main.lua:1543
 msgid "All articles"
 msgstr "Todos los artículos"
 
-#: main.lua:243 main.lua:360 main.lua:1583
+#: main.lua:246 main.lua:363 main.lua:1589
 msgid "The account changed; reopen the article before continuing"
 msgstr "La cuenta cambió; vuelve a abrir el artículo antes de continuar"
 
-#: main.lua:397
+#: main.lua:401
 msgid "Read now"
 msgstr "Leer ahora"
 
-#: main.lua:412
+#: main.lua:416
 msgid "Stay in Gota"
 msgstr "Seguir en Gota"
 
-#: main.lua:419
+#: main.lua:423
 msgid "Open folder"
 msgstr "Abrir carpeta"
 
-#: main.lua:442
+#: main.lua:446
 msgid "Configure access token"
 msgstr "Configurar token de acceso"
 
-#: main.lua:446
+#: main.lua:450
 msgid "Configure export folder"
 msgstr "Configurar carpeta de exportación"
 
-#: main.lua:452
+#: main.lua:456
 msgid "Server verification: disabled"
 msgstr "Verificación del servidor: desactivada"
 
-#: main.lua:452
+#: main.lua:456
 msgid "Server verification: enabled"
 msgstr "Verificación del servidor: activada"
 
-#: main.lua:468
+#: main.lua:472
 msgid "Sort order"
 msgstr "Orden"
 
-#: main.lua:474
+#: main.lua:478
 #, lua-format
 msgid "Content limits: %d MiB text / %d MiB reader file"
 msgstr "Límites de contenido: %d MiB de texto / %d MiB de archivo del lector"
 
-#: main.lua:481
+#: main.lua:485
 msgid "Debug Raindrop API connection"
 msgstr "Diagnosticar conexión con la API de Raindrop"
 
-#: main.lua:487
+#: main.lua:491
 msgid "Remove access token"
 msgstr "Eliminar token de acceso"
 
-#: main.lua:494 main.lua:664
+#: main.lua:498 main.lua:668
 msgid "Saved on this device"
 msgstr "Guardados en este dispositivo"
 
-#: main.lua:507
+#: main.lua:511
 msgid "View collections"
 msgstr "Ver colecciones"
 
-#: main.lua:521 main.lua:918
+#: main.lua:525 main.lua:907
 msgid "Advanced search"
 msgstr "Búsqueda avanzada"
 
-#: main.lua:530 main.lua:533 main.lua:1399
+#: main.lua:534 main.lua:537 main.lua:1405
 msgid "All highlights"
 msgstr "Todos los resaltados"
 
-#: main.lua:537
+#: main.lua:541
 msgid "Configuration"
 msgstr "Configuración"
 
-#: main.lua:544
+#: main.lua:548
 msgid "< Back to Gota"
 msgstr "< Volver a Gota"
 
-#: main.lua:627
+#: main.lua:631
 msgid "Server verification disabled"
 msgstr "Verificación del servidor desactivada"
 
-#: main.lua:627
+#: main.lua:631
 msgid "Server verification enabled"
 msgstr "Verificación del servidor activada"
 
-#: main.lua:631
+#: main.lua:635
 msgid ""
 "Disable server verification?\n"
 "\n"
@@ -1485,292 +1482,296 @@ msgstr ""
 "\n"
 "Usa esta opción solo por compatibilidad con el dispositivo. La conexión estará cifrada, pero un atacante podría suplantar a Raindrop y obtener tu token."
 
-#: main.lua:632
+#: main.lua:636
 msgid "Disable verification"
 msgstr "Desactivar verificación"
 
-#: main.lua:640
+#: main.lua:644
 msgid "Could not read saved articles: "
 msgstr "No se pudieron consultar los artículos guardados: "
 
-#: main.lua:646
+#: main.lua:650
 msgid "Notes and highlights"
 msgstr "Notas y resaltados"
 
-#: main.lua:646
+#: main.lua:650
 msgid "Original copy"
 msgstr "Copia original"
 
-#: main.lua:660
+#: main.lua:664
 msgid "No saved articles on this device"
 msgstr "No hay artículos guardados en este dispositivo"
 
-#: main.lua:662 main.lua:1002
+#: main.lua:666 main.lua:991
 msgid "Reload"
 msgstr "Recargar"
 
-#: main.lua:675
+#: main.lua:678
 msgid "Could not remove the local access token: "
 msgstr "No se pudo eliminar el token de acceso local: "
 
-#: main.lua:685
+#: main.lua:683
 msgid "Local access token removed"
 msgstr "Token de acceso local eliminado"
 
-#: main.lua:698
+#: main.lua:696
 msgid "Loading filters..."
 msgstr "Cargando filtros…"
 
-#: main.lua:704
+#: main.lua:702
 msgid "Error loading filters: "
 msgstr "Error al cargar los filtros: "
 
-#: main.lua:741
+#: main.lua:739
 msgid "Reader"
 msgstr "Lector"
 
-#: main.lua:758
+#: main.lua:757
 msgid "Content size limits"
 msgstr "Límites de tamaño del contenido"
 
-#: main.lua:759
+#: main.lua:758
 msgid "Text uses the smaller RAM limit; direct reader downloads use the larger file limit."
 msgstr "El texto usa el límite menor de RAM; las descargas directas al lector usan el límite mayor de archivo."
 
-#: main.lua:803 main.lua:1477
+#: main.lua:802 main.lua:1483
 msgid "Loading collections..."
 msgstr "Cargando colecciones…"
 
-#: main.lua:810 main.lua:1482
+#: main.lua:809 main.lua:1488
 msgid "Error retrieving collections:"
 msgstr "Error al obtener las colecciones:"
 
-#: main.lua:832 main.lua:1486
+#: main.lua:831 main.lua:1492
 msgid "Unsorted (inbox)"
 msgstr "Sin clasificar (bandeja de entrada)"
 
-#: main.lua:833
+#: main.lua:832
 msgid "Unsorted"
 msgstr "Sin clasificar"
 
-#: main.lua:854
+#: main.lua:853
 msgid "Broken links"
 msgstr "Enlaces rotos"
 
-#: main.lua:855
+#: main.lua:854
 msgid "Duplicate links"
 msgstr "Enlaces duplicados"
 
-#: main.lua:876 main.lua:877
+#: main.lua:870 main.lua:871
 msgid "Trash"
 msgstr "Papelera"
 
-#: main.lua:887
+#: main.lua:876
 msgid "Reload collections"
 msgstr "Recargar colecciones"
 
-#: main.lua:899
+#: main.lua:888
 msgid "Raindrop Collections"
 msgstr "Colecciones de Raindrop"
 
-#: main.lua:903
+#: main.lua:892
 msgid "Some collection information could not be loaded."
 msgstr "No se pudo cargar parte de la información de colecciones."
 
-#: main.lua:909
+#: main.lua:898
 msgid "View articles"
 msgstr "Ver artículos"
 
-#: main.lua:912
+#: main.lua:901
 msgid "Search this collection"
 msgstr "Buscar en esta colección"
 
-#: main.lua:915
+#: main.lua:904
 msgid "Search this collection and subcollections"
 msgstr "Buscar en esta colección y subcolecciones"
 
-#: main.lua:923
+#: main.lua:912
 msgid "Highlights in this collection"
 msgstr "Resaltados de esta colección"
 
-#: main.lua:941
+#: main.lua:930
 msgid "Tags"
 msgstr "Etiquetas"
 
-#: main.lua:953
+#: main.lua:942
 #, lua-format
 msgid "Highlights: %d"
 msgstr "Resaltados: %d"
 
-#: main.lua:966
+#: main.lua:955
 msgid "Loading articles..."
 msgstr "Cargando artículos…"
 
-#: main.lua:971
+#: main.lua:960
 msgid "Error retrieving articles: "
 msgstr "Error al obtener los artículos: "
 
-#: main.lua:1013
+#: main.lua:1002
 msgid "Articles"
 msgstr "Artículos"
 
-#: main.lua:1047
+#: main.lua:1033
 msgid "Sort order: "
 msgstr "Orden: "
 
-#: main.lua:1053
+#: main.lua:1039
 msgid "Sort articles by"
 msgstr "Ordenar artículos por"
 
-#: main.lua:1056
+#: main.lua:1042
 msgid "Newest first"
 msgstr "Más recientes primero"
 
-#: main.lua:1057
+#: main.lua:1043
 msgid "Oldest first"
 msgstr "Más antiguos primero"
 
-#: main.lua:1058
+#: main.lua:1044
 msgid "Title A-Z"
 msgstr "Título A-Z"
 
-#: main.lua:1059
+#: main.lua:1045
 msgid "Title Z-A"
 msgstr "Título Z-A"
 
-#: main.lua:1060
+#: main.lua:1046
 msgid "Domain A-Z"
 msgstr "Dominio A-Z"
 
-#: main.lua:1061
+#: main.lua:1047
 msgid "Domain Z-A"
 msgstr "Dominio Z-A"
 
-#: main.lua:1062
+#: main.lua:1048
 msgid "Custom order"
 msgstr "Orden personalizado"
 
-#: main.lua:1082 main.lua:1091
+#: main.lua:1067 main.lua:1076
 msgid "Error loading article: "
 msgstr "Error al cargar el artículo: "
 
-#: main.lua:1122
+#: main.lua:1107
 msgid "Content is not available yet"
 msgstr "El contenido aún no está disponible"
 
-#: main.lua:1131
+#: main.lua:1116
 msgid "Could not load web copy text: "
 msgstr "No se pudo cargar el texto de la copia web: "
 
-#: main.lua:1138
+#: main.lua:1123
 msgid "Try Open in full reader or increase the text limit."
 msgstr "Prueba «Abrir en el lector completo» o aumenta el límite de texto."
 
-#: main.lua:1180
+#: main.lua:1165
 msgid "Favorite updated"
 msgstr "Favorito actualizado"
 
-#: main.lua:1233
-msgid "No web copy text is loaded"
-msgstr "No se ha cargado el texto de la copia web"
-
-#: main.lua:1286
-msgid "Web copy text"
-msgstr "Texto de la copia web"
-
-#: main.lua:1301
-msgid "Searching articles..."
-msgstr "Buscando artículos…"
-
-#: main.lua:1310
-msgid "Search error: "
-msgstr "Error de búsqueda: "
-
-#: main.lua:1366
-msgid "Search results"
-msgstr "Resultados de búsqueda"
-
-#: main.lua:1383
-msgid "Loading highlights..."
-msgstr "Cargando resaltados..."
-
-#: main.lua:1387
-msgid "Error loading highlights: "
-msgstr "Error al cargar resaltados: "
-
-#: main.lua:1399
+#: main.lua:1213 main.lua:1405
 msgid "Highlights"
 msgstr "Resaltados"
 
-#: main.lua:1413
+#: main.lua:1218
+msgid "No web copy text is loaded"
+msgstr "No se ha cargado el texto de la copia web"
+
+#: main.lua:1232
+msgid "No readable text found. Try opening the full reader."
+msgstr "No se encontró texto legible. Prueba a abrir el artículo en el lector completo."
+
+#: main.lua:1280
+msgid "Web copy text"
+msgstr "Texto de la copia web"
+
+#: main.lua:1295
+msgid "Searching articles..."
+msgstr "Buscando artículos…"
+
+#: main.lua:1304
+msgid "Search error: "
+msgstr "Error de búsqueda: "
+
+#: main.lua:1368
+msgid "Search results"
+msgstr "Resultados de búsqueda"
+
+#: main.lua:1385
+msgid "Loading highlights..."
+msgstr "Cargando resaltados..."
+
+#: main.lua:1389
+msgid "Error loading highlights: "
+msgstr "Error al cargar resaltados: "
+
+#: main.lua:1419
 msgid "View highlight details"
 msgstr "Ver detalles del resaltado"
 
-#: main.lua:1421
+#: main.lua:1427
 msgid "Open related article"
 msgstr "Abrir artículo relacionado"
 
-#: main.lua:1434
+#: main.lua:1440
 msgid "Updating bookmark..."
 msgstr "Actualizando marcador..."
 
-#: main.lua:1438
+#: main.lua:1444
 msgid "Could not update bookmark: "
 msgstr "No se pudo actualizar el marcador: "
 
-#: main.lua:1444
+#: main.lua:1450
 msgid "Bookmark updated"
 msgstr "Marcador actualizado"
 
-#: main.lua:1458
+#: main.lua:1464
 msgid "Note updated"
 msgstr "Nota actualizada"
 
-#: main.lua:1469
+#: main.lua:1475
 msgid "Tags updated"
 msgstr "Etiquetas actualizadas"
 
-#: main.lua:1490 main.lua:1502
+#: main.lua:1496 main.lua:1508
 msgid "Bookmark moved"
 msgstr "Marcador movido"
 
-#: main.lua:1520
+#: main.lua:1526
 msgid "This item is already in Trash; permanent deletion is not supported."
 msgstr "Este elemento ya está en la papelera; no se admite la eliminación permanente."
 
-#: main.lua:1525
+#: main.lua:1531
 msgid "Moving bookmark to Trash..."
 msgstr "Moviendo marcador a la papelera..."
 
-#: main.lua:1530
+#: main.lua:1536
 msgid "Bookmark moved to Trash"
 msgstr "Marcador movido a la papelera"
 
-#: main.lua:1540
+#: main.lua:1546
 msgid "Could not move bookmark to Trash: "
 msgstr "No se pudo mover el marcador a la papelera: "
 
-#: main.lua:1550
+#: main.lua:1556
 msgid "Warning: Empty token, cannot test"
 msgstr "Advertencia: el token está vacío y no se puede probar"
 
-#: main.lua:1555
+#: main.lua:1561
 msgid "Warning: Token seems very short, but it will be tested anyway"
 msgstr "Advertencia: el token parece muy corto, pero se probará de todos modos"
 
-#: main.lua:1558
+#: main.lua:1564
 msgid "Testing token..."
 msgstr "Probando token…"
 
-#: main.lua:1563
+#: main.lua:1569
 msgid "Verified user"
 msgstr "Usuario verificado"
 
-#: main.lua:1564
+#: main.lua:1570
 msgid " (PRO)"
 msgstr " (PRO)"
 
-#: main.lua:1565
+#: main.lua:1571
 msgid ""
 "Valid token!\n"
 "User: "
@@ -1778,13 +1779,74 @@ msgstr ""
 "¡Token válido!\n"
 "Usuario: "
 
-#: main.lua:1567
+#: main.lua:1573
 msgid "Error with token:\n"
 msgstr "Error con el token:\n"
 
-#: main.lua:1567
+#: main.lua:1573
 msgid "Invalid token"
 msgstr "Token no válido"
+
+#~ msgid ""
+#~ "TEST TOKEN (Recommended and currently supported):\n"
+#~ "• Go to: https://app.raindrop.io/settings/integrations\n"
+#~ "• Create a new application\n"
+#~ "• Copy the 'Test token'\n"
+#~ "\n"
+#~ "Gota is intended for personal integrations. OAuth sign-in and token refresh are not implemented.\n"
+#~ "\n"
+#~ "HTTPS server verification is enabled by default. If your device cannot verify certificates, you can explicitly disable verification in Gota settings for compatibility. Treat the token as a password.\n"
+#~ "\n"
+#~ "Paste the token here:"
+#~ msgstr ""
+#~ "TOKEN DE PRUEBA (recomendado y compatible actualmente):\n"
+#~ "• Ve a: https://app.raindrop.io/settings/integrations\n"
+#~ "• Crea una aplicación nueva\n"
+#~ "• Copia el «Test token»\n"
+#~ "\n"
+#~ "Gota está pensado para integraciones personales. El inicio de sesión con OAuth y la renovación de tokens aún no están implementados.\n"
+#~ "\n"
+#~ "La verificación del servidor HTTPS está activada por defecto. Si tu dispositivo no puede verificar certificados, puedes desactivarla expresamente en los ajustes de Gota por compatibilidad. Trata el token como una contraseña.\n"
+#~ "\n"
+#~ "Pega el token aquí:"
+
+#~ msgid "Available tags"
+#~ msgstr "Etiquetas disponibles"
+
+#~ msgid "case-insensitive"
+#~ msgstr "sin distinguir mayúsculas y minúsculas"
+
+#~ msgid "No tags available"
+#~ msgstr "No hay etiquetas disponibles"
+
+#~ msgid "Available types"
+#~ msgstr "Tipos disponibles"
+
+#~ msgid "Enter search criteria"
+#~ msgstr "Introduce los criterios de búsqueda"
+
+#~ msgid "Web archive ready"
+#~ msgstr "Copia web disponible"
+
+#~ msgid "Match mode: all"
+#~ msgstr "Modo de coincidencia: todos"
+
+#~ msgid "Match mode: any"
+#~ msgstr "Modo de coincidencia: cualquiera"
+
+#, lua-format
+#~ msgid "Quick filters (%d)"
+#~ msgstr "Filtros rápidos (%d)"
+
+#, lua-format
+#~ msgid "More filters (%d)"
+#~ msgstr "Más filtros (%d)"
+
+#~ msgid "Type (link/article/image/video/audio/document)"
+#~ msgstr "Tipo (link/article/image/video/audio/document)"
+
+#~ msgid "More filters"
+#~ msgstr "Más filtros"
 
 #~ msgid ""
 #~ "TEST TOKEN (Recommended and currently supported):\n"
