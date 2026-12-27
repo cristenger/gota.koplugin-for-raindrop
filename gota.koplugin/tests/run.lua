@@ -2903,6 +2903,7 @@ test("collection screen reads documented nested user statistics counts", functio
     contains(combined, "Trash (4)", "Trash count")
 end)
 
+dofile("tests/audit.lua")(test, equal, truthy, contains, API, ContentProcessor, UIBuilder, Dialogs)
 for _, path in ipairs({ "tests/api_hardening.lua", "tests/reading_localization.lua",
     "tests/offline_library.lua", "tests/operations.lua", "tests/navigation.lua",
     "tests/reader_lifecycle.lua" }) do

@@ -13,6 +13,7 @@ local _ = require("gota_gettext")
 local Compression = require("gota_compression")
 local Version = require("gota_version")
 local TLS = require("gota_tls")
+local Raindrop = require("gota_raindrop")
 
 local API = {}
 
@@ -33,17 +34,6 @@ local DEFAULT_JSON_RESPONSE_BYTES = 2 * 1024 * 1024
 local DEFAULT_CACHE_BYTES = 4 * 1024 * 1024
 local DEFAULT_CACHE_ENTRIES = 32
 local RESPONSE_TOO_LARGE = "gota_response_too_large"
-
-local CONTENT_TYPES = {
-    -- Raindrop documents six types; "link" was missing, so selecting it
-    -- silently dropped the filter and returned unfiltered results.
-    link = true,
-    article = true,
-    image = true,
-    video = true,
-    audio = true,
-    document = true,
-}
 
 local RAINDROP_SORTS = {
     ["-created"] = true,
@@ -139,47 +129,8 @@ local function normalizedTag(value)
     return tag ~= "" and tag or nil
 end
 
-local function normalizedContentType(value)
-    local content_type = trim(value):lower()
-    if content_type == "" then return nil end
-    return CONTENT_TYPES[content_type] and content_type or nil
-end
-
-local DAYS_IN_MONTH = { 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31 }
-
--- Raindrop documents created:YYYY-MM-DD and created:YYYY-MM (help.raindrop.io
--- filters); a well-formed but impossible date would only return nothing.
-local function isCalendarDate(date)
-    local year, month, day = date:match("^(%d%d%d%d)%-?(%d?%d?)%-?(%d?%d?)$")
-    if not year then return false end
-    month, day = tonumber(month), tonumber(day)
-    if month and (month < 1 or month > 12) then return false end
-    if day then
-        year = tonumber(year)
-        local leap = (year % 4 == 0 and year % 100 ~= 0) or year % 400 == 0
-        local days = (month == 2 and leap) and 29 or DAYS_IN_MONTH[month]
-        if day < 1 or day > days then return false end
-    end
-    return true
-end
-
-local function normalizeDateExpression(value)
-    value = trim(value)
-    if value == "" then return nil end
-    local operator = value:sub(1, 1)
-    local date = value
-    if operator == "<" or operator == ">" then
-        date = value:sub(2)
-    else
-        operator = ""
-    end
-    if (date:match("^%d%d%d%d$") or
-        date:match("^%d%d%d%d%-%d%d$") or
-        date:match("^%d%d%d%d%-%d%d%-%d%d$")) and isCalendarDate(date) then
-        return operator .. date
-    end
-    return nil
-end
+local normalizedContentType = Raindrop.normalizedContentType
+local normalizeDateExpression = Raindrop.normalizeDateExpression
 
 local function buildSearchExpression(search_term, filters)
     local parts = {}
@@ -287,42 +238,42 @@ local function normalizeSort(sort, allow_score)
     return sort, nil
 end
 
-local function validateOptionalCount(data, endpoint)
-    if data and data.count ~= nil and normalizeInteger(data.count, nil, 0) == nil then
-        return nil, _("Invalid API response envelope for ") .. endpoint
+local function resourcePath(endpoint)
+    return (endpoint:match("^[^?]*"))
+end
+
+local function validList(list, validate)
+    if type(list) ~= "table" then return false end
+    local size = 0
+    for key, item in pairs(list) do
+        if type(key) ~= "number" or key < 1 or key > #list or key ~= math.floor(key)
+            or type(item) ~= "table" or (validate and not validate(item)) then return false end
+        size = size + 1
     end
-    return data, nil
+    return size == #list
+end
+
+local function validFacet(facet)
+    return type(facet._id) == "string" and
+        (facet.count == nil or normalizeInteger(facet.count, nil, 0, 2 ^ 53 - 1) ~= nil)
 end
 
 local function validateSearchFilters(filters)
     if filters == nil then return true, nil end
     if type(filters) ~= "table" then return nil, _("Invalid search filters") end
-    for _, key in ipairs({ "type", "exclude_type" }) do
+    for _index, key in ipairs({ "type", "exclude_type" }) do
         if filters[key] ~= nil and trim(filters[key]) ~= "" and
            not normalizedContentType(filters[key]) then
             return nil, _("Invalid content type")
         end
     end
-    for _, key in ipairs({ "created", "last_update" }) do
+    for _index, key in ipairs({ "created", "last_update" }) do
         if filters[key] ~= nil and trim(filters[key]) ~= "" and
            not normalizeDateExpression(filters[key]) then
             return nil, _("Invalid date filter; use YYYY, YYYY-MM, or YYYY-MM-DD")
         end
     end
     return true, nil
-end
-
-local function utf8CharacterCount(value)
-    local count, index = 0, 1
-    while index <= #value do
-        local byte = value:byte(index)
-        if byte and byte >= 0xF0 and byte <= 0xF4 then index = index + 4
-        elseif byte and byte >= 0xE0 and byte <= 0xEF then index = index + 3
-        elseif byte and byte >= 0xC2 and byte <= 0xDF then index = index + 2
-        else index = index + 1 end
-        count = count + 1
-    end
-    return count
 end
 
 local function isSafeHttpsUrl(url)
@@ -408,6 +359,9 @@ local function compactText(value, max_length)
     value = trim(value):gsub("[%c]+", " ")
     max_length = max_length or 180
     if #value > max_length then
+        while max_length > 0 and value:sub(max_length + 1, max_length + 1):match("[\128-\191]") do
+            max_length = max_length - 1
+        end
         return value:sub(1, max_length) .. "..."
     end
     return value
@@ -584,7 +538,7 @@ function API:_performRequest(url, method, body, include_authorization, is_file_d
 
     if include_authorization then
         local token = self.settings:getToken()
-        if not token or token == "" then
+        if type(token) ~= "string" or token == "" or token:find("%c") then
             return nil, _("Authentication token is missing")
         end
         headers["Authorization"] = "Bearer " .. token
@@ -738,7 +692,7 @@ function API:makeRequest(endpoint, method, body, request_options)
     local include_authorization = true
     local redirect_count = 0
 
-    logger.dbg("Gota API: request", method, endpoint)
+    logger.dbg("Gota API: request", method, resourcePath(endpoint))
 
     while true do
         local payload, transport_error, status, headers, status_line,
@@ -987,7 +941,7 @@ function API:_makeRequestWithRetry(endpoint, method, body, max_retries, request_
         if delay > MAX_BLOCKING_RETRY_DELAY then
             return nil, tostring(err) .. _("; please retry later"), retry_at
         end
-        logger.warn("Gota API: transient error; retrying in", delay, "seconds:", err)
+        logger.warn("Gota API: transient error; retrying in", delay, "seconds", status)
         local sleep_ok, sleep_error = pcall(self.sleep, delay)
         if not sleep_ok then
             logger.warn("Gota API: retry delay failed:", sleep_error)
@@ -1177,26 +1131,27 @@ function API:_cachedEnvelope(
         valid = type(data[required_field]) == required_type
     end
     if valid and required_field == "items" then
-        for _, item in ipairs(data.items) do
-            if type(item) ~= "table" then
-                valid = false
-                break
-            end
+        valid = validList(data.items)
+        if valid and data.count ~= nil then
+            local count = normalizeInteger(data.count, nil, 0, 2 ^ 53 - 1)
+            valid = count ~= nil
+            if valid then data.count = count end
         end
     end
     if valid and second_required_field then
         valid = type(data[second_required_field]) == second_required_type
     end
     if valid and second_required_field == "count" then
-        valid = normalizeInteger(data.count, nil, 0) ~= nil
+        valid = normalizeInteger(data.count, nil, 0, 2 ^ 53 - 1) ~= nil
     end
     if valid then return data, nil end
 
     -- Never retain a structurally invalid or explicitly failed API envelope.
     self.response_cache[endpoint] = nil
+    self:_pruneCache()
     local detail = type(data) == "table"
         and (data.errorMessage or data.message or data.error) or nil
-    local message = _("Invalid API response envelope for ") .. endpoint
+    local message = _("Invalid API response envelope for ") .. resourcePath(endpoint)
     if detail ~= nil and trim(detail) ~= "" then
         message = message .. ": " .. compactText(detail)
     end
@@ -1334,9 +1289,7 @@ function API:getRaindrops(collection_id, page, perpage, sort, use_cache)
     if normalized_sort then
         endpoint = endpoint .. "&sort=" .. urlEncode(normalized_sort)
     end
-    local data, err = self:_cachedEnvelope(endpoint, use_cache, "items", "table")
-    if not data then return nil, err end
-    return validateOptionalCount(data, endpoint)
+    return self:_cachedEnvelope(endpoint, use_cache, "items", "table")
 end
 
 function API:getRaindrop(raindrop_id, force_refresh)
@@ -1403,9 +1356,7 @@ function API:searchRaindrops(search_term, page, perpage, filters, use_cache, opt
     if normalized_sort then params = params .. "&sort=" .. urlEncode(normalized_sort) end
 
     local endpoint = "/raindrops/" .. collection_id .. "?" .. params
-    local data, err = self:_cachedEnvelope(endpoint, use_cache, "items", "table")
-    if not data then return nil, err end
-    return validateOptionalCount(data, endpoint)
+    return self:_cachedEnvelope(endpoint, use_cache, "items", "table")
 end
 
 function API:getFilters(collection_id, search_term, use_cache, options)
@@ -1424,7 +1375,13 @@ function API:getFilters(collection_id, search_term, use_cache, options)
     local endpoint = string.format("/filters/%s?%s", id, table.concat(params, "&"))
     local data, err = self:_cachedEnvelope(endpoint, use_cache)
     if not data then return nil, err end
-    if type(data) ~= "table" then return nil, _("Invalid filters response") end
+    for _index, key in ipairs({ "tags", "types" }) do
+        if data[key] ~= nil and not validList(data[key], validFacet) then
+            self.response_cache[endpoint] = nil
+            self:_pruneCache()
+            return nil, _("Invalid filters response")
+        end
+    end
     return data, nil
 end
 
@@ -1474,7 +1431,7 @@ local function normalizedRaindropPatch(patch)
             if type(value) ~= "boolean" then return nil, _("Favorite must be true or false") end
             normalized.important = value
         elseif key == "note" then
-            if type(value) ~= "string" or utf8CharacterCount(value) > 10000 then
+            if type(value) ~= "string" or Raindrop.utf8CharacterCount(value) > 10000 then
                 return nil, _("Note must contain at most 10,000 characters")
             end
             normalized.note = value
