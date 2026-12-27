@@ -5,7 +5,6 @@
 
 local Menu = require("ui/widget/menu")
 local Device = require("device")
-local logger = require("logger")
 local _ = require("gota_gettext")
 local Raindrop = require("gota_raindrop")
 
@@ -359,6 +358,7 @@ function UIBuilder:buildRaindropItems(raindrops, on_select_callback, on_hold_cal
 
     for _item_index, raindrop in ipairs(raindrops.items) do
         local title = normalizeMenuText(raindrop.title or _("Untitled"))
+        if title == "" then title = _("Untitled") end
         local domain = normalizeMenuText(raindrop.domain)
         local excerpt = ""
         if type(raindrop.excerpt) == "string" and raindrop.excerpt ~= "" then
@@ -461,6 +461,7 @@ end
 
 -- Construye items de menú para un artículo individual
 function UIBuilder:buildArticleMenu(raindrop, cache_available, callbacks, offline_state)
+    cache_available = cache_available == true
     local items = {
         {
             text = _("Open in full reader"),
@@ -603,8 +604,8 @@ end
 -- ========== PAGINACIÓN ==========
 
 -- Añade items de paginación a un menú existente
-function UIBuilder:buildRemotePagination(data, page, perpage, callback)
-    local total_count = data.count
+function UIBuilder:buildRemotePagination(data, page, perpage, callback, kind)
+    local total_count = tonumber(data.count)
     local item_count = type(data.items) == "table" and #data.items or 0
     local has_previous = page > 0
     local has_next = total_count ~= nil and ((page + 1) * perpage < total_count)
@@ -649,29 +650,26 @@ function UIBuilder:buildRemotePagination(data, page, perpage, callback)
     end
 
     local subtitle
+    local highlights = kind == "highlights"
     if total_count ~= nil then
-        local last = math.min((page + 1) * perpage, total_count)
+        local last = math.min(page * perpage + item_count, total_count)
         local first = item_count == 0 and last or page * perpage + 1
-        subtitle = string.format(_("%d–%d of %d articles · Raindrop page %d/%d"),
+        subtitle = string.format(highlights and _("%d–%d of %d highlights · Raindrop page %d/%d")
+            or _("%d–%d of %d articles · Raindrop page %d/%d"),
             first, last, total_count, current_page, math.max(total_pages, 1))
     else
-        subtitle = string.format(_("%d articles · Raindrop page %d"), item_count, current_page)
+        subtitle = string.format(highlights and _("%d highlights · Raindrop page %d")
+            or _("%d articles · Raindrop page %d"), item_count, current_page)
     end
     return controls, subtitle, has_previous or has_next
 end
 
-function UIBuilder:addPagination(menu_items, data, page, perpage, callback)
-    local top, subtitle, navigable = self:buildRemotePagination(data, page, perpage, callback)
+function UIBuilder:addPagination(menu_items, data, page, perpage, callback, kind)
+    local top, subtitle, navigable = self:buildRemotePagination(data, page, perpage, callback, kind)
     if not navigable then return subtitle end
 
     for index = #top, 1, -1 do table.insert(menu_items, 1, top[index]) end
-    table.insert(menu_items, #top + 1, {
-        text = "──────────────────", enabled = false, select_enabled = false,
-    })
-    menu_items[#menu_items + 1] = {
-        text = "──────────────────", enabled = false, select_enabled = false,
-    }
-    local bottom = self:buildRemotePagination(data, page, perpage, callback)
+    local bottom = self:buildRemotePagination(data, page, perpage, callback, kind)
     for _, item in ipairs(bottom) do menu_items[#menu_items + 1] = item end
     return subtitle
 end
@@ -716,16 +714,36 @@ end
 
 -- ========== MENU CREATION ==========
 
--- Crea un menú completo con items
+-- KOReader binds letter shortcuts by fixed perpage even when variable-height
+-- rows are paginated in page_items. Use the same index as the rendered row.
+local function selectVisibleShortcut(menu, arg, event)
+    local visible = menu.page_items and menu.page_items[menu.page]
+    if not visible then return Menu.onSelectByShortCut(menu, arg, event) end
+    for index, key in ipairs(menu.item_shortcuts) do
+        if key == event.key then
+            local item = visible[index] and menu.item_table[visible[index]]
+            if item then menu:onMenuSelect(item) end
+            return true
+        end
+    end
+    return true
+end
+
 function UIBuilder:createMenu(title, items, options)
     options = options or {}
+    for _, item in ipairs(items) do
+        if item.enabled == false then item.select_enabled = false end
+        if item.select_enabled == false then item.dim = true end
+    end
     local menu = Menu:new{
-        title = title,
-        subtitle = options.subtitle,
+        title = normalizeMenuText(title),
+        subtitle = options.subtitle and normalizeMenuText(options.subtitle),
+        is_borderless = true,
+        is_popout = false,
+        onSelectByShortCut = selectVisibleShortcut,
         item_table = items,
         onMenuHold = handleMenuHold,
-        width = Device.screen:getWidth(),
-        height = Device.screen:getHeight(),
+        -- No fixed dimensions, so Menu:init can remeasure after rotation.
         items_max_lines = options.items_max_lines,
         multilines_forced = options.multilines_forced,
     }
@@ -751,45 +769,13 @@ function UIBuilder:createCustomMenu(title, items, width_factor, height_factor)
     }
 end
 
--- ========== BOTONES PARA TEXT VIEWER ==========
-
--- Construye tabla de botones para visor de contenido
-function UIBuilder:buildContentViewerButtons(callbacks, raindrop)
-    local buttons = {
-        {
-            {
-                text = _("Close"),
-                callback = callbacks.close,
-            },
-            {
-                text = _("Open in reader"),
-                callback = callbacks.open_reader,
-            },
-        },
-        {
-            {
-                text = _("Show article URL"),
-                callback = callbacks.show_link,
-            },
-            {
-                text = _("Save original copy"),
-                callback = callbacks.save_html,
-            },
-        },
-    }
-
-    -- Solo agregar botón de notes/highlights si hay contenido disponible
-    if raindrop and
-       ((raindrop.note and raindrop.note ~= "") or hasHighlights(raindrop)) then
-        table.insert(buttons, {
-            {
-                text = _("Export with notes & highlights"),
-                callback = callbacks.save_html_with_notes,
-            },
-        })
-    end
-
-    return buttons
+-- Reserve one row for Gota, leaving native Find, Top, Bottom and Close
+-- available even when the article has notes and highlights.
+function UIBuilder:buildContentViewerButtons(callbacks)
+    return {{
+        { text = _("Open in reader"), callback = callbacks.open_reader },
+        { text = _("Actions"), callback = callbacks.actions },
+    }}
 end
 
 return UIBuilder

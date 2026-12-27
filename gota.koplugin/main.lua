@@ -25,6 +25,7 @@ local ArticleManager = require("gota_article_manager")
 local Version = require("gota_version")
 local Operations = require("gota_operations")
 local Raindrop = require("gota_raindrop")
+local Windows = require("gota_windows")
 
 local Gota = WidgetContainer:extend{
     name = "gota",
@@ -385,13 +386,14 @@ end
 function Gota:showSavedFileActions(filename, options)
     local ButtonDialog = require("ui/widget/buttondialog")
     options = options or {}
-    local display_name = filename:match("([^/]+)$") or filename
+    local display_name, truncated = UIBuilder.truncateUTF8ByCharacters(filename:match("([^/]+)$") or filename, 96)
+    if truncated then display_name = display_name .. "…" end
     local directory = filename:match("^(.*)/[^/]+$")
     local function refresh()
         if type(options.on_return) == "function" then options.on_return() end
     end
     self:closeWidget("saved_file_dialog")
-    self.widgets.saved_file_dialog = ButtonDialog:new{
+    local dialog = ButtonDialog:new{
         title = _("Saved: ") .. display_name,
         title_align = "center",
         buttons = {{
@@ -429,7 +431,7 @@ function Gota:showSavedFileActions(filename, options)
             },
         }},
     }
-    UIManager:show(self.widgets.saved_file_dialog)
+    Windows.show(self, "saved_file_dialog", dialog)
 end
 
 -- ========== MAIN MENU ==========
@@ -597,7 +599,7 @@ end
 -- ========== DIALOGS ==========
 
 function Gota:showTokenDialog()
-    self.widgets.token_dialog = self.dialogs:showTokenDialog(
+    self.dialogs:showTokenDialog(
         self.settings:getToken(),
         {
             test = function(token) self:testToken(token) end,
@@ -629,7 +631,7 @@ function Gota:showTransportSecurityPicker()
         self:toast(value and _("Server verification enabled") or _("Server verification disabled"))
     end
     if not enabled then save(true); return end
-    UIManager:show(ConfirmBox:new{
+    Windows.show(self, "tls_dialog", ConfirmBox:new{
         text = _("Disable server verification?\n\nUse this only for device compatibility. The connection will be encrypted, but an attacker could impersonate Raindrop and obtain your token."),
         ok_text = _("Disable verification"),
         ok_callback = function() save(false) end,
@@ -663,15 +665,14 @@ function Gota:showOfflineLibrary()
     end
     items[#items + 1] = { text = _("Reload"), callback = function() self:showOfflineLibrary() end }
     self:closeWidget("offline_menu")
-    self.widgets.offline_menu = self.ui_builder:createMenu(_("Saved on this device"), items, {
+    local menu = self.ui_builder:createMenu(_("Saved on this device"), items, {
         items_max_lines = 2, multilines_forced = true,
     })
-    UIManager:show(self.widgets.offline_menu)
+    Windows.show(self, "offline_menu", menu)
 end
 
 function Gota:confirmRemoveToken()
-    self.widgets.remove_token_dialog = self.dialogs:confirmRemoveToken(Gota.networkCallback(self, function()
-        self.widgets.remove_token_dialog = nil
+    self.dialogs:confirmRemoveToken(Gota.networkCallback(self, function()
         local removed, remove_error = self.settings:clearToken()
         if not removed then
             self:notify(_("Could not remove the local access token: ") ..
@@ -684,7 +685,7 @@ function Gota:confirmRemoveToken()
 end
 
 function Gota:showSearchDialog(context)
-    self.widgets.search_dialog = self.dialogs:showSearchDialog(
+    self.dialogs:showSearchDialog(
         Gota.networkCallback(self, function(term) self:searchRaindrops(term, 0, nil, context) end),
         function(msg) if msg then self:notify(msg) end end
     )
@@ -705,7 +706,7 @@ function Gota:showAdvancedSearchDialog(context)
     local initial_state = copyPlainTable(self.last_advanced_search or {
         term = "", tag = "", type = "", quick = {}, match = "all", more = {},
     })
-    self.widgets.advanced_search_dialog = self.dialogs:showAdvancedSearchDialog(
+    self.dialogs:showAdvancedSearchDialog(
         filters_data,
         initial_state,
         {
@@ -735,8 +736,9 @@ function Gota:showCacheLimitPicker()
         local current = kind == "memory" and self.settings:getMaxCacheMemoryBytes()
             or self.settings:getMaxCacheFileBytes()
         return {
-            text = string.format("%s: %d MiB%s", kind == "memory" and _("Text") or _("Reader"),
-                mib, current == mib * 1048576 and " *" or ""),
+            text = string.format("%s: %d MiB", kind == "memory" and _("Text") or _("Reader"), mib),
+            checked_func = function() return current == mib * 1048576 end,
+            no_refresh_checkmark = true,
             callback = function()
                 local setter = kind == "memory" and self.settings.setMaxCacheMemoryBytes
                     or self.settings.setMaxCacheFileBytes
@@ -764,7 +766,7 @@ function Gota:showCacheLimitPicker()
             {{ text = _("Close"), id = "close", callback = function() UIManager:close(dialog) end }},
         },
     }
-    UIManager:show(dialog)
+    Windows.show(self, "cache_limits", dialog)
 end
 
 function Gota:showDebugInfo()
@@ -865,21 +867,11 @@ function Gota:renderCollections(structure, stats)
 
     -- Trash at the bottom
     table.insert(items, {
-        text = "──────────────────",
-        enabled = false,
-        select_enabled = false,
-    })
-    table.insert(items, {
         text = systemText(_("Trash"), -99),
         callback = Gota.networkCallback(self, function() self:showRaindrops(-99, _("Trash")) end),
     })
 
     -- Reload option
-    table.insert(items, {
-        text = "──────────────────",
-        enabled = false,
-        select_enabled = false,
-    })
     table.insert(items, {
         text = _("Reload collections"),
         callback = Gota.networkCallback(self, function()
@@ -893,8 +885,8 @@ function Gota:renderCollections(structure, stats)
     })
 
     self:closeWidget("collections_menu")
-    self.widgets.collections_menu = self.ui_builder:createMenu(_("Raindrop Collections"), items)
-    UIManager:show(self.widgets.collections_menu)
+    local menu = self.ui_builder:createMenu(_("Raindrop Collections"), items, { items_max_lines = 2 })
+    Windows.show(self, "collections_menu", menu)
     if structure.warnings and #structure.warnings > 0 and not structure._warnings_shown then
         structure._warnings_shown = true
         self:notify(_("Some collection information could not be loaded."), 4)
@@ -924,8 +916,8 @@ function Gota:showCollectionActions(collection_id, collection_name)
         end) },
     }
     self:closeWidget("collection_actions_menu")
-    self.widgets.collection_actions_menu = self.ui_builder:createMenu(collection_name, items)
-    UIManager:show(self.widgets.collection_actions_menu)
+    local menu = self.ui_builder:createMenu(collection_name, items)
+    Windows.show(self, "collection_actions_menu", menu)
 end
 
 -- ========== RAINDROPS (ARTICLES) ==========
@@ -979,7 +971,7 @@ function Gota:showRaindrops(collection_id, collection_name, page, focus_raindrop
         Gota.networkCallback(self, function(raindrop) self:showRaindropContent(raindrop, source_context) end),
         -- Hold callback: quick info popup (no API calls, data already in list item)
         Gota.networkCallback(self, function(raindrop)
-            self:notify(self:formatRaindropQuickInfo(raindrop), 5)
+            self.dialogs:showArticleInfo(raindrop, self:formatRaindropQuickInfo(raindrop))
         end)
     )
 
@@ -1009,13 +1001,13 @@ function Gota:showRaindrops(collection_id, collection_name, page, focus_raindrop
     self:closeWidget("raindrops_menu")
     local menu_title = collection_name or _("Articles")
     if raindrops.count ~= nil then menu_title = string.format("%s (%d)", menu_title, raindrops.count) end
-    self.widgets.raindrops_menu = self.ui_builder:createMenu(menu_title, items, {
+    local menu = self.ui_builder:createMenu(menu_title, items, {
         subtitle = subtitle,
         focus_raindrop_id = focus_raindrop_id,
         items_max_lines = 2,
         multilines_forced = true,
     })
-    UIManager:show(self.widgets.raindrops_menu)
+    Windows.show(self, "raindrops_menu", menu)
 end
 
 -- ========== SORT PICKER ==========
@@ -1025,15 +1017,12 @@ function Gota:showSortPicker()
     local current = self.settings:getSortOrder()
 
     local function makeSortButton(label, value)
-        local display = label
-        if value == current then
-            display = display .. " *"
-        end
         return {
-            text = display,
+            text = label,
+            checked_func = function() return value == current end,
+            no_refresh_checkmark = true,
             callback = function()
-                UIManager:close(self.widgets.sort_dialog)
-                self.widgets.sort_dialog = nil
+                self:closeWidget("sort_dialog")
                 self.settings:setSortOrder(value)
                 local saved, save_error = self.settings:save()
                 if not saved then
@@ -1046,7 +1035,7 @@ function Gota:showSortPicker()
         }
     end
 
-    self.widgets.sort_dialog = ButtonDialog:new{
+    local dialog = ButtonDialog:new{
         title = _("Sort articles by"),
         title_align = "center",
         buttons = {
@@ -1062,14 +1051,13 @@ function Gota:showSortPicker()
                     text = _("Cancel"),
                     id = "close",
                     callback = function()
-                        UIManager:close(self.widgets.sort_dialog)
-                        self.widgets.sort_dialog = nil
+                        self:closeWidget("sort_dialog")
                     end,
                 },
             },
         },
     }
-    UIManager:show(self.widgets.sort_dialog)
+    Windows.show(self, "sort_dialog", dialog)
 end
 
 -- ========== ARTICLE CONTENT ==========
@@ -1203,11 +1191,11 @@ function Gota:showRaindropContent(raindrop, source_context)
     local items = self.ui_builder:buildArticleMenu(raindrop, cache_available, article_callbacks, offline_state)
 
     self:closeWidget("article_menu")
-    self.widgets.article_menu = self.ui_builder:createMenu(
+    local menu = self.ui_builder:createMenu(
         raindrop.title or _("Article"),
         items
     )
-    UIManager:show(self.widgets.article_menu)
+    Windows.show(self, "article_menu", menu)
 end
 
 function Gota:showRaindropInfo(raindrop)
@@ -1217,12 +1205,12 @@ end
 
 function Gota:showRaindropNotes(raindrop)
     local content = self.content_processor:formatNotes(raindrop)
-    self.dialogs:showArticleInfo(raindrop, content)
+    self.dialogs:showArticleInfo(raindrop, content, _("View notes"), "bookmark")
 end
 
 function Gota:showRaindropHighlights(raindrop)
     local content = self.content_processor:formatHighlights(raindrop)
-    self.dialogs:showArticleInfo(raindrop, content)
+    self.dialogs:showArticleInfo(raindrop, content, _("Highlights"), "bookmark")
 end
 
 function Gota:showRaindropCachedContent(raindrop, source_context)
@@ -1255,9 +1243,6 @@ function Gota:showRaindropCachedContent(raindrop, source_context)
     local reader_return = Gota.readerReturnTarget(self, raindrop, source_context)
 
     local viewer_callbacks = {
-        close = function()
-            self:closeWidget("text_viewer")
-        end,
         open_reader = function()
             self.article_manager:openInReader(
                 raindrop,
@@ -1265,10 +1250,7 @@ function Gota:showRaindropCachedContent(raindrop, source_context)
                 reader_return
             )
         end,
-        show_link = function()
-            self:closeWidget("text_viewer")
-            self.dialogs:showLinkInfo(raindrop)
-        end,
+        show_link = function() self.dialogs:showLinkInfo(raindrop) end,
         save_html = function()
             self:handleSavedFile(self.article_manager:downloadHTML(raindrop), {
                 normalize_styles = true,
@@ -1289,9 +1271,12 @@ function Gota:showRaindropCachedContent(raindrop, source_context)
             viewer_callbacks[name] = self:networkCallback(callback)
         end
     end
-    local buttons = self.ui_builder:buildContentViewerButtons(viewer_callbacks, raindrop)
+    viewer_callbacks.actions = Gota.networkCallback(self, function()
+        self.dialogs:showContentActions(raindrop, viewer_callbacks)
+    end)
+    local buttons = self.ui_builder:buildContentViewerButtons(viewer_callbacks)
     
-    self.widgets.text_viewer = self.dialogs:showContentViewer(
+    self.dialogs:showContentViewer(
         _("Web copy text"),
         formatted_content,
         buttons
@@ -1330,7 +1315,7 @@ function Gota:searchRaindrops(search_term, page, filters, context, focus_raindro
         Gota.networkCallback(self, function(raindrop) self:showRaindropContent(raindrop, source_context) end),
         -- Hold callback: quick info (same as showRaindrops)
         Gota.networkCallback(self, function(raindrop)
-            self:notify(self:formatRaindropQuickInfo(raindrop), 5)
+            self.dialogs:showArticleInfo(raindrop, self:formatRaindropQuickInfo(raindrop))
         end)
     )
     
@@ -1368,10 +1353,18 @@ function Gota:searchRaindrops(search_term, page, filters, context, focus_raindro
             },
         }, context, effective_sort)
     end
-    subtitle = filter_summary .. " · " .. subtitle
+    -- The title bar subtitle is a single line. Keep the full expression
+    -- accessible even when tags or the search term need several lines.
+    table.insert(items, 1, {
+        text = _("Search criteria"),
+        callback = Gota.networkCallback(self, function()
+            self.dialogs:showText(_("Search criteria"), filter_summary)
+        end),
+    })
+    subtitle = subtitle .. " · " .. filter_summary
     
     self:closeWidget("search_menu")
-    self.widgets.search_menu = self.ui_builder:createMenu(
+    local menu = self.ui_builder:createMenu(
         _("Search results"),
         items,
         {
@@ -1381,7 +1374,7 @@ function Gota:searchRaindrops(search_term, page, filters, context, focus_raindro
             multilines_forced = true,
         }
     )
-    UIManager:show(self.widgets.search_menu)
+    Windows.show(self, "search_menu", menu)
 end
 
 -- ========== GLOBAL HIGHLIGHTS ==========
@@ -1396,15 +1389,19 @@ function Gota:showHighlights(collection_id, collection_name, page, focus_raindro
         self:notify(_("Error loading highlights: ") .. (err or _("Unknown error")), 4)
         return
     end
+    local recovered_page = Raindrop.recoverEmptyPage(response, page, perpage)
+    if recovered_page then
+        return self:showHighlights(collection_id, collection_name, recovered_page, focus_raindrop_id)
+    end
     local source_context = self:buildHighlightsSourceContext(collection_id, collection_name, page)
     local items = self.ui_builder:buildHighlightItems(response, Gota.networkCallback(self, function(highlight)
         self:showHighlightActions(highlight, source_context)
     end))
     local subtitle = self.ui_builder:addPagination(items, response, page, perpage, Gota.networkCallback(self, function(new_page)
         self:showHighlights(collection_id, collection_name, new_page)
-    end))
+    end), "highlights")
     self:closeWidget("highlights_menu")
-    self.widgets.highlights_menu = self.ui_builder:createMenu(
+    local menu = self.ui_builder:createMenu(
         collection_id and (_("Highlights") .. " — " .. tostring(collection_name)) or _("All highlights"),
         items,
         {
@@ -1413,7 +1410,7 @@ function Gota:showHighlights(collection_id, collection_name, page, focus_raindro
             items_max_lines = 2,
             multilines_forced = true,
         })
-    UIManager:show(self.widgets.highlights_menu)
+    Windows.show(self, "highlights_menu", menu)
 end
 
 function Gota:showHighlightActions(highlight, source_context)
@@ -1422,7 +1419,7 @@ function Gota:showHighlightActions(highlight, source_context)
         text = _("View highlight details"),
         callback = Gota.networkCallback(self, function()
             self.dialogs:showArticleInfo({ title = highlight.title or _("Highlight") },
-                self.content_processor:formatHighlightInfo(highlight))
+                self.content_processor:formatHighlightInfo(highlight), _("Highlight"), "bookmark")
         end),
     }}
     if reference and reference._id then
@@ -1432,9 +1429,9 @@ function Gota:showHighlightActions(highlight, source_context)
         }
     end
     self:closeWidget("highlight_actions_menu")
-    self.widgets.highlight_actions_menu = self.ui_builder:createMenu(
+    local menu = self.ui_builder:createMenu(
         highlight.title or _("Highlight"), items)
-    UIManager:show(self.widgets.highlight_actions_menu)
+    Windows.show(self, "highlight_actions_menu", menu)
 end
 
 -- ========== REVERSIBLE BOOKMARK EDITING ==========
@@ -1519,8 +1516,8 @@ function Gota:chooseRaindropCollection(raindrop, source_context)
         access_for = function(collection) return Gota.collectionAccessLevel(self, collection._id) end })
     for _, item in ipairs(collection_items) do items[#items + 1] = item end
     self:closeWidget("collection_picker")
-    self.widgets.collection_picker = self.ui_builder:createMenu(_("Move to collection"), items)
-    UIManager:show(self.widgets.collection_picker)
+    local menu = self.ui_builder:createMenu(_("Move to collection"), items, { items_max_lines = 2 })
+    Windows.show(self, "collection_picker", menu)
 end
 
 function Gota:confirmTrashRaindrop(raindrop, context_collection_id, source_context)

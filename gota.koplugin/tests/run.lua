@@ -1879,7 +1879,9 @@ test("remote pagination is repeated above and below with zero-based callbacks", 
     local builder = UIBuilder:new()
     local pages = {}
     local rows = {{ text = "row" }}
-    local subtitle = builder:addPagination(rows, { count = 200, items = {{}} }, 4, 25,
+    local page = {}
+    for i = 1, 25 do page[i] = {} end
+    local subtitle = builder:addPagination(rows, { count = 200, items = page }, 4, 25,
         function(page) pages[#pages + 1] = page end)
     equal(rows[1].text, "Raindrop page 5 of 8", "top status")
     contains(subtitle, "101–125 of 200 articles", "range subtitle")
@@ -2065,13 +2067,16 @@ test("content viewer hands Gota actions to TextViewer.buttons_table", function()
 end)
 
 test("token removal confirmation explains revocation and Cancel is inert", function()
-    package.loaded["ui/widget/buttondialog"] = {
-        new = function(_, options) return options end,
+    package.loaded["ui/widget/confirmbox"] = {
+        new = function(_, options)
+            options.cancel_callback = options.cancel_callback or noop
+            return options
+        end,
     }
     local removed = 0
     local dialog = Dialogs:new():confirmRemoveToken(function() removed = removed + 1 end)
-    contains(dialog.title, "does not revoke", "remote revocation warning")
-    dialog.buttons[1][1].callback()
+    contains(dialog.text, "does not revoke", "remote revocation warning")
+    dialog.cancel_callback()
     equal(removed, 0, "cancel")
 end)
 
@@ -2525,7 +2530,6 @@ test("plugin init registers Dispatcher actions and settings ownership", function
     }
     package.loaded["gota_api"] = { new = function() return {} end }
     package.loaded["gota_content_processor"] = { new = function() return {} end }
-    package.loaded["gota_ui_builder"] = { new = function() return {} end }
     package.loaded["gota_dialogs"] = { new = function() return {} end }
     package.loaded["gota_article_manager"] = {
         new = function()

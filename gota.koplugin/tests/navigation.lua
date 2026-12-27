@@ -128,8 +128,9 @@ return function(test, equal, truthy, contains)
         retained[#retained+1] = captured_rows[1].callback
         retained[#retained+1] = captured_rows[1].hold_callback
         Gota.searchRaindrops(fake, "previous account query", 0)
-        retained[#retained+1] = captured_rows[1].callback
-        retained[#retained+1] = captured_rows[1].hold_callback
+        retained[#retained+1] = captured_rows[1].callback -- complete search criteria
+        retained[#retained+1] = captured_rows[2].callback
+        retained[#retained+1] = captured_rows[2].hold_callback
         Gota.showHighlights(fake, nil, "Previous account highlights", 0)
         retained[#retained+1] = captured_rows[1].callback
         Gota.showHighlightActions(fake, highlight, {})
@@ -143,7 +144,7 @@ return function(test, equal, truthy, contains)
         equal(fake.session_generation, 2, "instance already belongs to the new account")
         for _, callback in ipairs(retained) do callback() end
         equal(executed, 0, "no stale article quote or quick-info data used")
-        equal(#notices, 7, "each captured action rejects its old generation")
+        equal(#notices, 8, "each captured action rejects its old generation")
         contains(notices[1], "account changed", "session explanation")
     end)
 
