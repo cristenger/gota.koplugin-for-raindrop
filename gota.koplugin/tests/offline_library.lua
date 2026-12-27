@@ -42,6 +42,23 @@ return function(test, equal, truthy, contains)
         return { notify = function() end, showProgress = function() end, hideProgress = function() end }
     end
 
+    test("fallback lookup detects a renamed export and prefers a genuine _notes original", function()
+        local entries = { ["7_Annotated.html"] = {}, ["7_Release_notes.html"] = {} }
+        local fs = filesystem(entries)
+        local function read(path, limit)
+            equal(limit, 16 * 1024, "bounded read")
+            if path:match("Annotated") then return '<meta content="Gota annotated export">' end
+            return "<title>Release notes</title>"
+        end
+        local path, annotated = OfflineLibrary.find(dir, 7, "Different", fs, { read_header = read })
+        equal(path, dir .. "/7_Release_notes.html")
+        equal(annotated, false)
+        entries["7_Release_notes.html"] = nil
+        path, annotated = OfflineLibrary.find(dir, 7, "Different", fs, { read_header = read })
+        equal(path, dir .. "/7_Annotated.html")
+        equal(annotated, true)
+    end)
+
     test("local library lists original and annotated exports with separate progress", function()
         local entries = {
             ["7_Old_Title_1.html"] = { header = "<TITLE>Actual &amp; complete title</TITLE>" },

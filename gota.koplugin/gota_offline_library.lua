@@ -102,7 +102,7 @@ function OfflineLibrary.find(dir, safe_id, safe_title, lfs, options)
         -- own title ends in "_notes"; only the export marker overrides that.
         if isFile(lfs, canonical_path) then
             return canonical_path,
-                OfflineLibrary.isAnnotatedFile(canonical_path, options and options.read_header)
+                OfflineLibrary.isAnnotatedFile(canonical_path, options and options.read_header) == true
         end
     end
 
@@ -118,7 +118,11 @@ function OfflineLibrary.find(dir, safe_id, safe_title, lfs, options)
                 if isFile(lfs, path) then
                     local time_ok, modified = pcall(lfs.attributes, path, "modification")
                     modified = (time_ok and tonumber(modified)) or 0
-                    local bucket = best[isAnnotatedExport(name)]
+                    -- A title may change remotely, and the user may rename
+                    -- an export locally. Prefer the marker over the suffix.
+                    local annotated = OfflineLibrary.isAnnotatedFile(path, options and options.read_header)
+                    if annotated == nil then annotated = isAnnotatedExport(name) end
+                    local bucket = best[annotated]
                     if isBetterCandidate(path, modified, bucket.path, bucket.time) then
                         bucket.path, bucket.time = path, modified
                     end
@@ -167,7 +171,8 @@ end
 function OfflineLibrary.isAnnotatedFile(path, read_header)
     local reader = type(read_header) == "function" and read_header or readHeader
     local ok, header = pcall(reader, path, HEADER_BYTES)
-    return ok and isAnnotatedHeader(header) == true
+    if ok then return isAnnotatedHeader(header) end
+    return nil
 end
 
 local function titleFromHeader(header, decode_entities)
