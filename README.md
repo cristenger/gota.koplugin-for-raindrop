@@ -90,9 +90,9 @@ Shows Raindrop groups, ordered roots and nested collections. All, Unsorted and T
 - Enter any search term to find matching articles
 
 **Advanced Search:** `Menu → Gota → Advanced search`
-- Search by text, tag or content type (`article`, `image`, `video`, `audio` or `document`)
-- **Quick filters** includes favorites, items without tags, uploaded files, reminders and available web archives; filters can be combined with OR
-- **More filters** can exclude a tag or type and filter by creation or update date
+- Each criterion has its own row and editor: text, tag, content type (`link`, `article`, `image`, `video`, `audio` or `document`), excluded tag or type, and creation or update date
+- **Quick filters** includes favorites, items without tags, uploaded files, reminders and available web copies
+- **Match** requires all criteria or any of them; **Summary** shows the complete search before you run it
 
 ### Read an Article
 
@@ -236,10 +236,12 @@ gota.koplugin/
 ├── gota_tls.lua              # Per-request certificate and hostname verification
 ├── gota_operations.lua       # Trapper workers, cancellation and session guards
 ├── gota_gettext.lua          # Isolated plugin translations
-├── gota_raindrop.lua         # Highlight reference normalization
+├── gota_raindrop.lua         # Search rules, permissions and highlight references
 ├── gota_compression.lua      # Bounded in-process gzip decoding
 ├── gota_settings.lua         # Configuration management
 ├── gota_dialogs.lua          # UI dialogs
+├── gota_search_dialog.lua    # Advanced search editor
+├── gota_windows.lua          # Open-window references per plugin instance
 ├── gota_ui_builder.lua       # Menu construction
 ├── gota_content_processor.lua # HTML processing
 ├── gota_article_manager.lua  # Article operations

@@ -1,6 +1,6 @@
 # Arquitectura de Gota
 
-Este documento describe Gota 2.3.0 con las mejoras pendientes de publicación. La referencia es KOReader 2026.07.1 o posterior. La revisión del 30 de septiembre de 2026 contrastó la release estable (`9192014d8bd82a91dc1012473be0f238dedfdb54`), desarrollo (`b539d24b97e52845841af6d7bb521cbba64e34dd`) y la API REST v1 de Raindrop.io.
+Este documento describe Gota 2.3.0 con los cambios pendientes de publicación. La referencia es KOReader 2026.07.1 o posterior. La revisión del 23 de diciembre de 2026 contrastó la release estable (`9192014d8bd82a91dc1012473be0f238dedfdb54`), desarrollo (`7bf98a874b1439cd72a70f262be00cf8999d7a43`) y la API REST v1 de Raindrop.io.
 
 ## Alcance
 
@@ -15,6 +15,12 @@ flowchart LR
     K["KOReader<br/>menú y Dispatcher"] --> M["main.lua<br/>coordinación"]
     M --> S["gota_settings.lua<br/>configuración"]
     M --> D["gota_dialogs.lua<br/>diálogos"]
+    D --> Q["gota_search_dialog.lua<br/>edición de filtros"]
+    D --> L["gota_windows.lua<br/>ciclo de ventanas"]
+    M --> L
+    Q --> L
+    Q --> N["gota_raindrop.lua<br/>reglas de búsqueda"]
+    P --> N
     M --> U["gota_ui_builder.lua<br/>menús y paginación"]
     M --> A["gota_article_manager.lua<br/>casos de uso de artículo"]
     A --> C["gota_content_processor.lua<br/>texto y HTML"]
@@ -36,10 +42,10 @@ flowchart LR
 |---|---|---|
 | `main.lua` | Componer dependencias, registrar menú/Dispatcher y coordinar pantallas | Interpretar HTTP o transformar HTML |
 | `gota_api.lua` | Transporte HTTPS, autenticación, redirects, reintentos, caché de respuestas y endpoints | Construir widgets |
-| `gota_operations.lua` | Ejecutar red en subprocess mediante Trapper, cancelar el flujo completo y rechazar respuestas de una sesión anterior | Crear pantallas de navegación o persistir datos de cuenta |
+| `gota_operations.lua` | Ejecutar red y conversiones grandes de HTML en un subproceso mediante Trapper, cancelar el flujo completo y rechazar respuestas de una sesión anterior | Crear pantallas de navegación o persistir datos de cuenta |
 | `gota_tls.lua` | Verificar cadena y SAN del servidor antes de enviar HTTP; aplicar la política por petición | Cambiar opciones globales de LuaSec |
 | `gota_gettext.lua` | Cargar el catálogo del plugin con fallback regional, conservando los diccionarios de KOReader | Cambiar el dominio global de traducción |
-| `gota_raindrop.lua` | Normalizar referencias numéricas y objetos de resaltados | Hacer red o construir widgets |
+| `gota_raindrop.lua` | Normalizar fechas, tipos, filtros y referencias de resaltados. Resolver permisos y recuperación de páginas | Hacer red o construir widgets |
 | `gota_compression.lua` | Descomprimir gzip mediante el zlib incluido en KOReader y limitar la salida | Hacer red o ejecutar comandos externos |
 | `gota_article_manager.lua` | Cargar, recargar, exportar y abrir artículos | Conocer internals de `ReaderUI` |
 | `gota_content_processor.lua` | Sanear UTF-8, convertir HTML a texto y generar documentos locales | Hacer red |
@@ -48,6 +54,8 @@ flowchart LR
 | `gota_offline_library.lua` | Nombrar, localizar y enumerar copias offline; leer títulos acotados y progreso | Descargar, escribir archivos o requerir módulos de KOReader |
 | `gota_ui_builder.lua` | Crear items, jerarquías de colecciones y paginación | Hacer red o persistir configuración |
 | `gota_dialogs.lua` | Construir diálogos y recoger entradas | Guardar directamente ajustes |
+| `gota_search_dialog.lua` | Mantener el borrador y editar filtros en una página nativa | Ejecutar consultas o guardar credenciales |
+| `gota_windows.lua` | Registrar cada ventana por instancia y soltar la referencia en `CloseWidget` | Sustituir la pila de `UIManager` |
 | `gota_settings.lua` | Leer y escribir `gota.lua` mediante `LuaSettings` | Registrar UI |
 | `gota_version.lua` | Versión, User-Agent y objetivo KOReader | Contener lógica de ejecución |
 
@@ -61,7 +69,15 @@ Las colecciones informan `access.level` (1–2 solo lectura, 3 escritura, 4 prop
 
 Las instancias de FileManager y ReaderUI comparten token, generación de sesión y preferencias TLS. Guardar o borrar un token invalida las respuestas y la navegación de la cuenta; los callbacks capturan la generación al crearse. Una respuesta o acción de una generación anterior se descarta, incluso si otra entrada ya actualizó la pantalla. La validación de un token candidato usa una instancia API independiente.
 
-Las listas remotas mantienen 25 elementos por petición. Sus controles aparecen arriba y abajo para no confundirse con la paginación interna de `Menu`; el subtítulo muestra alcance, filtros, rango y página de Raindrop. La búsqueda avanzada conserva su último estado únicamente durante el proceso (`last_advanced_search`) y no lo escribe en `gota.lua`.
+Las listas remotas solicitan 25 elementos por petición. Los controles de Raindrop aparecen arriba y abajo cuando hay otras páginas. El subtítulo da prioridad al rango recibido y a la página remota. La fila «Criterios de búsqueda» permite leer el alcance, los filtros y el orden completos. El total puede faltar. En ese caso se ofrece avanzar cuando se recibe una página llena.
+
+## Ventanas y texto
+
+`UIManager` gobierna la pila. `Windows.show` enlaza un nombre de la instancia a cada ventana registrada y encadena el `onCloseWidget` original. El cierre de una ventana anterior solo libera la referencia si sigue siendo la misma. Los menús mantienen el comportamiento nativo de selección. El único ajuste de atajos traduce la posición en una página de altura variable al índice visible cuando KOReader proporciona `page_items`.
+
+La búsqueda avanzada conserva un borrador en `KeyValuePage`. Cada valor se edita en un `InputDialog`, un `Menu` o un `ButtonDialog`. El último estado se mantiene en memoria en `last_advanced_search`. Al cambiar de cuenta se descarta. El token se introduce en un campo de contraseña. Las instrucciones y rutas extensas se consultan en un visor con desplazamiento.
+
+`TextViewer` se ocupa del texto plano. La copia web añade una fila de acciones a los controles nativos. Los datos del artículo usan `book_info`, las anotaciones usan `bookmark` y el diagnóstico usa `code`. Una URL se consulta encima del visor del artículo y al cerrar se conserva la posición. La lectura del documento HTML utiliza `ReaderUI`.
 
 ## Ciclo de vida en KOReader
 
@@ -190,7 +206,7 @@ JSON está limitado a 2 MiB recibidos y descomprimidos. La caché GET tiene TTL 
 | Todos los tags | `GET /tags` |
 | Tags de una colección | `GET /tags/{collectionId}` |
 
-La búsqueda avanzada construye un único parámetro `search`. Por ejemplo, texto `swift`, tag `coffee beans` y tipo `article` producen `swift #"coffee beans" type:article` antes del URL encoding. La búsqueda textual usa `sort=score`; una consulta que solo contiene filtros usa el orden configurado, cuyo valor inicial es `-created`. El subtítulo muestra ese mismo orden efectivo. El paso a Papelera siempre expresa el destino mediante `PUT`, así que una copia local desactualizada no puede provocar el borrado definitivo que Raindrop permite mediante `DELETE` en Papelera. Los resaltados aceptan el `raindropRef` numérico documentado y la variante objeto. El alcance puede ser global, una colección o una colección con `nested=true`. `/filters/{id}?tagsSort=-count` es la única fuente de los filtros populares.
+La búsqueda avanzada construye un único parámetro `search`. Por ejemplo, texto `swift`, tag `coffee beans` y tipo `article` producen `swift #"coffee beans" type:article` antes del URL encoding. La búsqueda textual usa `sort=score`; una consulta que solo contiene filtros usa el orden configurado, cuyo valor inicial es `-created`. El resumen de criterios muestra ese mismo orden efectivo. El paso a Papelera siempre expresa el destino mediante `PUT`, así que una copia local desactualizada no puede provocar el borrado definitivo que Raindrop permite mediante `DELETE` en Papelera. Los resaltados aceptan el `raindropRef` numérico documentado y la variante objeto. El alcance puede ser global, una colección o una colección con `nested=true`. `/filters/{id}?tagsSort=-count` es la única fuente de los filtros populares.
 
 ## Modelo de caché de artículo
 
@@ -207,6 +223,8 @@ Abrir el menú o recargar obtiene solo metadatos. La vista de texto descarga en 
 ### Pipeline de texto plano
 
 La vista de texto valida UTF-8 y usa un scanner iterativo que reconoce etiquetas y atributos entrecomillados. Elimina `script`, `style`, `template`, `svg`, `iframe`, `object`, comentarios y navegación conocida; conserva los `header` editoriales. Elige el `article` con más texto visible o, si no existe, el `main` con más texto visible. La selección no depende del porcentaje que ocupe dentro del documento.
+
+La copia web separa párrafos y encabezados y restaura código y sangría de listas en una sola pasada. A partir de 256 KiB de HTML, la acción de texto delega la conversión al subproceso cancelable de `Trapper`. El proceso principal recibe una cadena, crea el visor y efectúa la maquetación. El umbral es una decisión de Gota que hay que medir en dispositivos físicos.
 
 La conversión separa elementos de listas, conserva numeración de `ol`, celdas y filas de tabla y mantiene espacios y líneas vacías en `pre` y `code`. El estado de listas está limitado a 64 niveles y no hay recursión según la profundidad remota. Un documento UTF-8 válido se devuelve sin crear una tabla por carácter; los reemplazos inválidos se agrupan en fragmentos acotados.
 
@@ -237,6 +255,8 @@ Cada módulo usa `gota_gettext`, que carga `l10n/<idioma>/gota.mo` en diccionari
 
 El diálogo muestra el token como contraseña, pero `LuaSettings` lo guarda en texto claro. El archivo debe tratarse como una credencial y no compartirse en informes, respaldos públicos o issues. El alcance soportado es una integración personal mediante test token; OAuth multiusuario queda fuera del diseño actual.
 
+Al cambiar o quitar el token, Gota comprueba los valores del archivo principal sin aceptar el respaldo como prueba de escritura. Después retira `gota.lua.old` para evitar que KOReader recupere la credencial anterior. Si esa retirada falla, informa del riesgo. Gota no revoca el token en el servidor.
+
 La allowlist de limpieza exige el directorio canónico y el nombre exacto. Nunca borra exports, otros archivos de caché ni directorios `.sdr`; los sidecars de lectura se conservan. La carpeta de exportación siempre queda bajo `DataStorage`, acepta espacios y segmentos anidados y rechaza rutas absolutas, `.`/`..`, controles y escapes mediante symlink.
 
 El ajuste `download_path` conserva su clave en `gota.lua` por compatibilidad, pero la UI lo llama «carpeta de exportación» porque solo gobierna «Descargar para leer sin conexión» y «Exportar con notas y resaltados». El lector completo escribe en `cache/gota/` y retira su archivo cuando el lector pasa a otro documento o al gestor, de modo que abrir un artículo nunca sobrescribe una copia guardada a propósito. La UI evita el verbo «descargar» en esa acción para no prometer un archivo persistente.
@@ -245,13 +265,13 @@ El ajuste `download_path` conserva su clave en `gota.lua` por compatibilidad, pe
 
 KOReader guarda la posición de lectura en un sidecar cuya ubicación depende del ajuste `document_metadata_folder`. Con los valores `doc` (por defecto) y `dir` la clave es la **ruta** del documento; con `hash` es el `partialMD5` del **contenido**. Por eso la copia offline usa un nombre determinista `<id>_<título>.html` sin el contador de colisiones que `getUniqueFilename` aplica al resto de exportaciones, y una descarga repetida sobrescribe en el sitio en lugar de acumular duplicados.
 
-En modo `hash` la ruta estable no basta por sí sola, pero la reanudación se conserva igualmente porque el archivo web de Raindrop se genera una sola vez —no existe re-archivado, solo borrar y volver a guardar, lo que produce un `_id` distinto— y porque `partialMD5` muestrea unos 12 KiB en offsets fijos. La ruta estable sigue siendo necesaria: es la única clave en los modos `doc` y `dir`, que son los predeterminados.
+En modo `hash` la ruta estable no garantiza por sí sola que se conserve la posición si cambia el contenido. La reanudación que se comprobó en el simulador usa el perfil predeterminado.
 
 Antes de sobrescribir se comprueba que el documento no esté abierto en `ReaderUI`. Un `os.rename` sobre el archivo en uso dejaría al lector sobre el inodo anterior y luego escribiría en el sidecar una posición medida contra el DOM antiguo.
 
 La lectura del progreso usa `findSidecarFile` más `openSettingsFile`, no `DocSettings:open`: esta última ejecuta con `dofile` todas las ubicaciones candidatas y borra con `os.remove` las que considera inválidas, y la consulta ocurre en el menú de artículo sobre documentos que quizá nunca se abrieron.
 
-`gota_offline_library.lua` resuelve la copia en dos pasos: primero la ruta canónica, y si no existe, un escaneo del directorio por el prefijo `<id>_`. El escaneo recupera copias guardadas antes de esta función —que llevan contador— y copias cuyo título cambió después en Raindrop; gana la de modificación más reciente. No se persiste ningún índice: el sistema de archivos es la única fuente de verdad, así que nada queda obsoleto cuando el usuario mueve o borra un archivo desde el gestor.
+`gota_offline_library.lua` prueba el nombre canónico y después busca por el prefijo `<id>_`. Usa hasta 16 KiB de cabecera para reconocer una exportación anotada aunque se haya renombrado. En la búsqueda por prefijo se prefiere un original y luego la modificación más reciente de su categoría. Si no se puede leer la cabecera en ese recorrido, el sufijo sirve de indicio. El sistema de archivos es la fuente de verdad.
 
 El menú «Guardados en este dispositivo» enumera originales y exportaciones anotadas, permite abrirlos y volver a la biblioteca sin token ni conexión. El listado lee como máximo 16 KiB por archivo para obtener el título y su marcador, ignora archivos incompletos y no crea carpetas.
 
@@ -277,7 +297,7 @@ luajit -e 'for f in io.popen("rg --files -g \"*.lua\""):lines() do assert(loadfi
 git diff --check
 ```
 
-Cubre 186 casos: UTF-8 y export anotado adversarial, búsqueda por alcance/estado, foco y paginación remota, URLs HTTPS, redirects sin fuga del Bearer, streaming, gzip y límites antes y después de descomprimir, reintentos explícitos, envelopes/JSON, reintentos automáticos solo de lectura, grupos y orden de colecciones, resaltados, mutaciones allowlisted, protección de Papelera, cleanup confinado, rutas, firmas de `ReaderUI`, normalización de estilos en pre-render, Dispatcher, TLS antes de enviar credenciales, sesiones compartidas, cancelación compuesta, límites de caché/JSON, biblioteca local y aislamiento gettext. El audit separado valida cobertura española, placeholders y la allowlist de traducciones idénticas.
+La revisión de diciembre pasó 249 casos. Cubren UTF-8 y export anotado adversarial, búsqueda por alcance/estado, foco y paginación remota, URLs HTTPS, redirects sin fuga del Bearer, streaming, gzip y límites antes y después de descomprimir, reintentos explícitos, envelopes/JSON, reintentos automáticos solo de lectura, grupos y orden de colecciones, resaltados, mutaciones allowlisted, protección de Papelera, cleanup confinado, rutas, firmas de `ReaderUI`, normalización de estilos en pre-render, Dispatcher, TLS antes de enviar credenciales, sesiones compartidas, cancelación compuesta, límites de caché/JSON, biblioteca local y aislamiento gettext. El audit separado valida cobertura española, placeholders y la allowlist de traducciones idénticas.
 
 Los tres casos de gzip requieren el FFI de LuaJIT. Un intérprete sin JIT los falla con `LuaJIT FFI is unavailable`; esa es una limitación del intérprete, no del plugin.
 
@@ -290,6 +310,8 @@ python3 /ruta/gota.koplugin/tests/runtime_tls.py /ruta/koreader/base/build/<plat
 ```
 
 Las dos primeras usan Trapper/fork/IPC y gettext reales; Operations sustituye solo widgets y el scheduler de UI. TLS genera una CA y certificados locales, acepta el servidor válido y rechaza nombre incorrecto y CA desconocida antes de recibir HTTP. No requieren una cuenta ni alteran credenciales. La validación local también incluye arranque SDL con perfil Kindle aislado.
+
+El comando `bash tests/run_simulator.sh "$RUNTIME_DIR"` ejecuta los widgets y un ciclo de lectura completo, con un perfil temporal por geometría. `RUNTIME_DIR` es un runtime SDL aislado de KOReader con este plugin enlazado en `plugins/gota.koplugin`. Las imágenes y los registros quedan en la carpeta que imprime como `RESULTS_DIR`. El factor de escala predeterminado es dos (Retina); en un SDL sin duplicación se usa `GOTA_SDL_SCALE=1`.
 
 Antes de publicar se requieren pruebas de renderizado, cancelación y memoria en dispositivos Kindle/Kobo y respuestas autenticadas de Raindrop 200/307/429. El smoke del emulador y los certificados locales no cubren esos escenarios.
 
@@ -306,9 +328,9 @@ Antes de publicar se requieren pruebas de renderizado, cancelación y memoria en
 
 KOReader:
 
-- [Trapper estable](https://github.com/koreader/koreader/blob/9192014d8bd82a91dc1012473be0f238dedfdb54/frontend/ui/trapper.lua)
+- [Trapper estable](https://github.com/koreader/koreader/blob/9192014d8bd82a91dc1012473be0f238dedfdb54/frontend/ui/trapper.lua#L493-L575)
 - [gettext estable](https://github.com/koreader/koreader/blob/9192014d8bd82a91dc1012473be0f238dedfdb54/frontend/gettext.lua)
-- [Trapper en desarrollo revisado](https://github.com/koreader/koreader/blob/b539d24b97e52845841af6d7bb521cbba64e34dd/frontend/ui/trapper.lua)
+- [Trapper en desarrollo revisado](https://github.com/koreader/koreader/blob/7bf98a874b1439cd72a70f262be00cf8999d7a43/frontend/ui/trapper.lua#L493-L575)
 - [plugin Hello 2026.07](https://raw.githubusercontent.com/koreader/koreader/v2026.07/plugins/hello.koplugin/main.lua)
 - [Dispatcher](https://koreader.rocks/doc/modules/dispatcher.html)
 - [ReaderUI 2026.07](https://raw.githubusercontent.com/koreader/koreader/v2026.07/frontend/apps/reader/readerui.lua)

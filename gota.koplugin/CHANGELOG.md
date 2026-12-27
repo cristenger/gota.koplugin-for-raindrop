@@ -16,6 +16,8 @@
 - Spanish catalog audit for missing/fuzzy entries, printf placeholders and unexplained source-equal translations.
 - Bounded in-process gzip decoding for Raindrop web copies, including CDN responses that omit the encoding header.
 - Offline article reading: «Download to read offline» keeps the web copy in the export folder, and the article menu then offers «Continue reading» with the percentage read, reopening the saved file where you stopped. The entry stays available when Raindrop no longer serves the web copy, because the file is already on disk. «Read now» was added to the post-download dialog.
+- Advanced search is a native paginated page with one editor per criterion, `link` as a content type, a tag picker, native checkmarks and the complete search summary. An impossible date or an unknown type keeps the editor open.
+- Emulator checks for native widgets, keyboard geometry in four screen sizes, credential replacement and a complete reading cycle (`tests/run_simulator.sh`).
 - Normalized extreme publisher font sizes in the transient full reader without loading or rewriting large Raindrop web copies. Body text follows KOReader's base size and headings stay within a bounded scale; images, lists, tables, `pre` and `code` are preserved.
 
 ### Changed
@@ -32,9 +34,22 @@
 - Downloaded copies now use a deterministic path instead of a collision counter, so repeated downloads update one file in place rather than piling up numbered duplicates, and KOReader keeps the reading position across them. Copies saved by earlier versions are detected without migration.
 - The configurable folder is now called "export folder" everywhere, and its dialog states that it holds saved copies and annotated exports while the full reader uses a temporary file. Opening an article shows "Preparing article..." instead of "Downloading article for reader...", which wrongly implied a file kept in that folder. The stored `download_path` setting key is unchanged, so existing configurations keep working.
 - New installations use 16 MiB for plain-text memory and 128 MiB for reader files. Presets now reach 64 MiB and 512 MiB, while saved legacy selections remain valid.
+- The text view keeps KOReader’s native Find, top, bottom and close controls; Gota adds one row with Open in reader and Actions. Showing the article URL no longer closes the text, so the reading position is kept.
+- Web copies of 256 KiB or more are converted to text in the cancellable subprocess instead of the UI process.
+- The token dialog moves its instructions to a Help viewer, and long folder paths open in a scrollable viewer, so the actions stay above the keyboard on small screens.
+- A long press on an article opens its quick information in a viewer instead of a notice that expires.
+- Trash and token removal use KOReader’s native confirmation, and unavailable menu rows are dimmed.
 
 ### Fixed
 
+- Replacing or removing the access token also retires `gota.lua.old`, from which KOReader could recover the previous credential. Saving verifies the main settings file alone, and Gota warns when the backup cannot be removed. Removing the token now also clears cached collection permissions and the rate-limit wait.
+- Malformed Raindrop lists, totals and filter facets are rejected and evicted from the cache instead of reaching the UI. Highlight pages have their own range label and recover from an empty last page.
+- Search terms no longer appear in debug logs or in invalid-response messages.
+- An annotated export renamed without its “_notes” suffix is recognized by Gota’s marker, so it is no longer taken for the original copy.
+- The default export folder is rejected when a symlink redirects it outside KOReader’s data directory.
+- Letter shortcuts select the row shown on screen in lists with rows of variable height.
+- Plain text separates paragraphs, keeps nested list indentation and does not repeat the title; restoring many code fragments takes a single pass. An article without readable text shows a notice instead of an empty viewer.
+- Article manager messages now use the plugin’s own Spanish catalog.
 - Lists failed on device with “No result was received from the network operation” whenever a Raindrop response contained a JSON `null`: KOReader’s luajson decodes `null` as a sentinel function, which Trapper cannot serialize back from the worker. JSON is now decoded with `decode.simple`, mapping `null` to `nil` as KOReader’s translator does.
 - Plugin catalogs now load through an isolated translator before module-level labels are built; Spanish UI and regional fallback no longer depend on the core translation domain.
 - Documented numeric highlight references open their related bookmarks, and search summaries show the actual relevance ordering.
@@ -60,11 +75,11 @@
 
 ### Validation and open gates
 
-- 236 regression cases pass with the bundled LuaJIT runtime, including KOReader-contract cases for reader reload, return and folder navigation, `TextViewer` options and silent settings write failures. Coverage includes session isolation, cancellation of composite calls, bounded JSON/cache, local library, HTML structure and isolated gettext.
+- 249 regression cases pass with the bundled LuaJIT runtime, including KOReader-contract cases for reader reload, return and folder navigation, `TextViewer` options and silent settings write failures. Coverage includes session isolation, cancellation of composite calls, bounded JSON/cache, local library, HTML structure and isolated gettext.
 - Real Trapper yields while a subprocess runs and cancellation aborts the parent flow. Real gettext loads Spanish and regional fallback without altering the core dictionary.
 - Real LuaSec accepts a trusted local certificate and rejects a mismatched hostname and an unknown CA before sending HTTP. A token-free public Raindrop request returned 401 with verified TLS; an expired public certificate was also rejected.
 
-- Sources were checked against stable KOReader commit `9192014` (release v2026.07.1) and development commit `b539d24`. The installed SDL runtime identifies itself as v2026.07.2; physical-device CSS cascade and large-document memory checks remain open.
+- Sources were checked against stable KOReader commit `9192014` (release v2026.07.1) and development commit `7bf98a8`. The installed SDL runtime identifies itself as v2026.07.2; physical-device CSS cascade and large-document memory checks remain open.
 - Authenticated Raindrop mutations, cancellation against a live account and physical Kindle/Kobo behavior still need verification before release.
 - No release version bump is included until live Raindrop and physical-device gates pass.
 
